@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô Phỏng 3D: Phép Chiếu Song Song – HĐ2 & Hình 4.56a (Toán 11)</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- MathJax v3 Configuration -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #0369a1;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+      cursor: pointer;
+    }
+
+    /* Canvas container cursor */
+    #simCanvas {
+      cursor: grab;
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #simCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Smooth accordion for solution */
+    .solution-panel {
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER & TOOLBAR ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center shadow-md shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+            Mô Phỏng 3D: Phép Chiếu Song Song – HĐ2 &amp; Hình 4.56a (Toán 11)
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">
+            SGK Kết nối tri thức với cuộc sống &bull; Hình học không gian 11
+          </p>
+        </div>
+      </div>
+
+      <!-- Toolbar Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Segmented Toggle: Realistic / Textbook -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Chế độ hiển thị">
+          <button id="btnModeRealistic" type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-sky-700 shadow-sm">
+            Chân thực
+          </button>
+          <button id="btnModeTextbook" type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900">
+            Sách giáo khoa
+          </button>
+        </div>
+
+        <!-- Show/Hide Solution -->
+        <button id="btnToggleSolution" type="button"
+          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="btnToggleSolutionText">Xem Lời giải</span>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button id="btnFullscreen" type="button"
+          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition-colors flex items-center gap-1.5">
+          <svg id="iconFullscreen" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span id="btnFullscreenText">Toàn màn hình</span>
+        </button>
+
+        <!-- Exit & Close Browser -->
+        <button id="btnExitApp" type="button"
+          class="px-3 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition-colors flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Thoát</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-5">
+
+    <!-- ĐỀ BÀI HĐ2 BANNER -->
+    <section class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-start gap-3">
+        <span class="inline-flex items-center px-3 py-1 rounded-lg bg-amber-500 text-white font-bold text-xs tracking-wide uppercase shrink-0 self-start">
+          HĐ2 &bull; Hình 4.56a
+        </span>
+        <div class="text-sm text-slate-800 space-y-1">
+          <p class="font-semibold text-slate-900">Quan sát Hình 4.56a và trả lời các câu hỏi sau:</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
+            <p><strong class="text-amber-800">a)</strong> Hình chiếu $O'$ của điểm $O$ có nằm trên đoạn $A'C'$ hay không?</p>
+            <p><strong class="text-amber-800">b)</strong> Hình chiếu của hai song cửa $AB$ và $CD$ có song song với nhau không?</p>
+            <p><strong class="text-amber-800">c)</strong> Hình chiếu $O'$ của điểm $O$ có phải là trung điểm của đoạn $A'C'$ hay không?</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D SIMULATION + CONTROLS GRID -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT: 3D CANVAS VIEWPORT (8 cols on lg) -->
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- Quick Bar above Canvas -->
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <!-- Highlight Modes -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 uppercase mr-1">Nhấn mạnh:</span>
+            <button data-hl="overview" class="hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white shadow-sm transition">Tổng quan</button>
+            <button data-hl="qA" class="hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">Câu a ($O' \in A'C'$)</button>
+            <button data-hl="qB" class="hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">Câu b ($A'B' \parallel C'D'$)</button>
+            <button data-hl="qC" class="hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">Câu c (Trung điểm)</button>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div id="canvasWrapper" class="relative w-full h-[380px] sm:h-[470px] lg:h-[520px] bg-slate-100 select-none">
+          <canvas id="simCanvas"></canvas>
+
+          <!-- Floating Tooltip for 3D Coordinates -->
+          <div id="pointTooltip"
+            class="hidden pointer-events-none absolute z-20 px-3 py-1.5 rounded-xl bg-slate-900/90 text-white text-xs font-medium shadow-lg backdrop-blur-sm border border-slate-700">
+          </div>
+
+          <!-- Interaction Hint Badge -->
+          <div class="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-white/85 backdrop-blur-sm border border-slate-200 text-[11px] font-medium text-slate-600 shadow-sm">
+            Kéo chuột / vuốt để xoay 3D &bull; Rê chuột vào điểm để xem tọa độ $(x, y, z)$
+          </div>
+        </div>
+
+        <!-- Camera Presets Bar below Canvas -->
+        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 uppercase mr-1">Góc nhìn:</span>
+            <button id="camSGK" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition">
+              Góc nhìn SGK (4.56a)
+            </button>
+            <button id="camTop" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition">
+              Nhìn từ trên xuống (Mặt sàn)
+            </button>
+            <button id="cam3D" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition">
+              Góc nghiêng 3D
+            </button>
+          </div>
+          <span id="modeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+            Chế độ: Chân thực
+          </span>
+        </div>
+      </div>
+
+      <!-- RIGHT: CONTROLS PANEL (4 cols on lg) -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              Điều khiển ánh nắng &amp; Mô hình
+            </h2>
+          </div>
+
+          <!-- Play / Pause & Reset -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnPlayPause" type="button"
+              class="px-3 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg id="iconPlay" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+              </svg>
+              <span id="btnPlayText">Phát nắng</span>
+            </button>
+            <button id="btnReset" type="button"
+              class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm border border-slate-200 transition flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Đặt lại (4.56a)</span>
+            </button>
+          </div>
+
+          <!-- Slider 1: Alpha -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <label for="sliderAlpha" class="font-semibold text-slate-700">Góc cao tia nắng $\alpha$</label>
+              <span id="valAlpha" class="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">50.0°</span>
+            </div>
+            <input id="sliderAlpha" type="range" min="25" max="70" step="0.5" value="50" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>25° (Nắng xiên dài)</span>
+              <span>70° (Nắng đứng)</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Beta -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <label for="sliderBeta" class="font-semibold text-slate-700">Góc lệch phương ngang $\beta$</label>
+              <span id="valBeta" class="font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">-20.0°</span>
+            </div>
+            <input id="sliderBeta" type="range" min="-45" max="45" step="0.5" value="-20" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>-45° (Lệch trái)</span>
+              <span>0°</span>
+              <span>+45° (Lệch phải)</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Point M ratio k -->
+          <div class="space-y-1.5 pt-1 border-t border-slate-100">
+            <div class="flex justify-between items-center text-xs sm:text-sm">
+              <label for="sliderK" class="font-semibold text-slate-700">Điểm $M \in AC$: $k = \frac{AM}{AC}$</label>
+              <span id="valK" class="font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">0.50 (M ≡ O)</span>
+            </div>
+            <input id="sliderK" type="range" min="0.10" max="0.90" step="0.01" value="0.50" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>0.10 (Gần A)</span>
+              <span>0.50 (Trùng O)</span>
+              <span>0.90 (Gần C)</span>
+            </div>
+          </div>
+
+          <!-- Quick Info Box -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">Mẹo quan sát:</strong> Kéo thanh trượt $\alpha, \beta$ hoặc bấm <em>Phát nắng</em> để thấy bóng $A'B'C'D'$ biến dạng liên tục nhưng các tính chất <strong>thẳng hàng, song song, tỉ số đoạn thẳng</strong> luôn bất biến!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MEASUREMENTS & FORMULAS ==================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Real-time Measurements Table (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Bảng thông số đo đạc trực tiếp (Thời gian thực)
+        </h2>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2 px-3 font-semibold">Đại lượng kiểm chứng</th>
+                <th class="py-2 px-3 font-semibold">Trên cửa sổ (Gốc)</th>
+                <th class="py-2 px-3 font-semibold">Trên mặt sàn (Hình chiếu)</th>
+                <th class="py-2 px-3 font-semibold">Kết luận</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="py-2.5 px-3 font-medium text-slate-800">Vị trí $O'$ với $A'C'$</td>
+                <td class="py-2.5 px-3 text-slate-600">$d(O, AC) = 0.00\text{ m}$</td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-sky-700" id="mDistO">0.00 m</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">$O' \in A'C'$</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-medium text-slate-800">Đoạn $OA, OC$ &amp; $O'A', O'C'$</td>
+                <td class="py-2.5 px-3 font-mono text-slate-600" id="mOAOC">1.40 m / 1.40 m</td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-sky-700" id="mOpApCp">1.40 m / 1.40 m</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold" id="mRatioO">Tỉ số = 1.00</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-medium text-slate-800">Tỉ số điểm $M$: $\frac{MA}{MC}$ &amp; $\frac{M'A'}{M'C'}$</td>
+                <td class="py-2.5 px-3 font-mono text-purple-700 font-semibold" id="mRatioMOrig">1.00</td>
+                <td class="py-2.5 px-3 font-mono text-purple-700 font-semibold" id="mRatioMProj">1.00</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-semibold">Bảo toàn tỉ số</span></td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-medium text-slate-800">Hai song cửa $AB$ &amp; $CD$</td>
+                <td class="py-2.5 px-3 font-mono text-slate-600" id="mABCD">1.98 m / 1.98 m</td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-sky-700" id="mApBpCpDp">2.24 m / 2.24 m</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold" id="mAnglePar">Góc = 0.0° ($\parallel$)</span></td>
+              </tr>
+              <tr class="bg-amber-50/60">
+                <td class="py-2.5 px-3 font-medium text-slate-800">Độ dài &amp; Góc $\widehat{A'B'C'}$</td>
+                <td class="py-2.5 px-3 font-mono text-slate-600">$\widehat{ABC} = 90.0^\circ$</td>
+                <td class="py-2.5 px-3 font-mono font-semibold text-amber-700" id="mAngleABC">Góc: 102.4°</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold" id="mScaleAB">$\frac{A'B'}{AB} =$ 1.13</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Formulas & Variables Explanation (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          Công thức toán học &amp; Ý nghĩa các biến
+        </h2>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2">
+          <p class="font-semibold text-slate-800">Phương chiếu song song (vectơ tia nắng $\vec{l}$):</p>
+          <div class="overflow-x-auto text-center py-1">
+            $$\vec{l} = (\cos\alpha \sin\beta,\; \cos\alpha \cos\beta,\; -\sin\alpha)$$
+          </div>
+          <p class="font-semibold text-slate-800">Hình chiếu của điểm $P(x_0, 0, z_0)$ lên mặt sàn $(P): z = 0$:</p>
+          <div class="overflow-x-auto text-center py-1">
+            $$P'\big(x_0 + z_0 \cot\alpha \sin\beta,\; z_0 \cot\alpha \cos\beta,\; 0\big)$$
+          </div>
+        </div>
+
+        <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-5">
+          <li><strong>$(P)$:</strong> Mặt phẳng chiếu (mặt sàn nằm ngang $z = 0$).</li>
+          <li><strong>$\vec{l}$ (hay đường thẳng $\ell$):</strong> Phương chiếu song song của các tia nắng.</li>
+          <li><strong>$\alpha$:</strong> Góc cao của tia nắng so với mặt sàn ($25^\circ \le \alpha \le 70^\circ$).</li>
+          <li><strong>$\beta$:</strong> Góc lệch theo phương ngang của tia nắng ($-45^\circ \le \beta \le 45^\circ$).</li>
+          <li><strong>$R = 1.4\text{ m},\; h = 2.6\text{ m}$:</strong> Bán kính cửa sổ tròn và độ cao tâm $O$ so với mặt sàn.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== DETAILED SOLUTION (COLLAPSIBLE) ==================== -->
+    <section id="solutionSection" class="hidden solution-panel bg-white rounded-2xl border-2 border-emerald-200 shadow-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-emerald-800 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Lời giải chi tiết HĐ2 &amp; Tính chất Phép chiếu song song
+        </h2>
+        <button id="btnCloseSolution" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg bg-slate-100">
+          Thu gọn
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-800">
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+          <h3 class="font-bold text-emerald-900">Câu a) $O'$ có nằm trên đoạn $A'C'$ không?</h3>
+          <p><strong>Có.</strong> Do điểm $O$ nằm trên đoạn thẳng $AC$ nên khi chiếu song song theo phương các tia nắng $\ell$ xuống mặt sàn $(P)$, hình chiếu $O'$ của $O$ luôn nằm trên đoạn thẳng $A'C'$ (thứ tự ba điểm thẳng hàng $A, O, C$ được bảo toàn thành $A', O', C'$).</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+          <h3 class="font-bold text-emerald-900">Câu b) Hình chiếu của $AB$ và $CD$ có song song không?</h3>
+          <p><strong>Có.</strong> Vì $ABCD$ là hình vuông nên hai song cửa $AB$ và $CD$ song song với nhau ($AB \parallel CD$). Qua phép chiếu song song xuống mặt sàn $(P)$, hình chiếu của chúng là hai đoạn thẳng $A'B'$ và $C'D'$ cũng song song với nhau ($A'B' \parallel C'D'$).</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 space-y-1.5">
+          <h3 class="font-bold text-emerald-900">Câu c) $O'$ có phải trung điểm của $A'C'$ không?</h3>
+          <p><strong>Có.</strong> Điểm $O$ là tâm hình vuông nên $O$ là trung điểm của đoạn $AC$ ($\frac{OA}{OC} = 1$). Phép chiếu song song bảo toàn tỉ số độ dài của hai đoạn thẳng cùng nằm trên một đường thẳng (hoặc trên hai đường thẳng song song), do đó $\frac{O'A'}{O'C'} = \frac{OA}{OC} = 1$, suy ra $O'$ là trung điểm của $A'C'$.</p>
+        </div>
+      </div>
+
+      <!-- Summary Box: Properties of Parallel Projection -->
+      <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 text-sm text-slate-800 space-y-2">
+        <h3 class="font-bold text-sky-900 uppercase text-xs tracking-wider">Tóm tắt: Các tính chất của phép chiếu song song (SGK Toán 11 - KNTT)</h3>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Phép chiếu song song biến <strong>ba điểm thẳng hàng</strong> thành ba điểm thẳng hàng và <strong>không làm thay đổi thứ tự</strong> ba điểm đó.</li>
+          <li>Phép chiếu song song biến <strong>đường thẳng</strong> thành đường thẳng, biến <strong>tia</strong> thành tia, biến <strong>đoạn thẳng</strong> thành đoạn thẳng.</li>
+          <li>Phép chiếu song song biến <strong>hai đường thẳng song song</strong> thành hai đường thẳng song song hoặc trùng nhau.</li>
+          <li>Phép chiếu song song <strong>giữ nguyên tỉ số độ dài</strong> của hai đoạn thẳng cùng nằm trên một đường thẳng hoặc nằm trên hai đường thẳng song song: $\dfrac{A'B'}{C'D'} = \dfrac{AB}{CD}$.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== PEDAGOGICAL SUGGESTIONS FOR TEACHERS ==================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        Gợi ý sư phạm cho Giáo viên (Câu hỏi gợi mở trên lớp)
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <p class="font-bold text-indigo-900">1. Quan sát bất biến khi ánh nắng đổi chiều:</p>
+          <p class="text-slate-700 mt-1">Bấm <strong>Phát nắng</strong> và hỏi học sinh: <em>"Khi bóng của cửa sổ liên tục kéo dài và nghiêng sang trái/phải, đại lượng nào thay đổi và đại lượng nào KHÔNG thay đổi?"</em></p>
+          <p class="text-indigo-700 text-xs mt-1.5 font-medium">Mục tiêu: Khắc sâu tính bất biến của thẳng hàng, song song và tỉ số đoạn thẳng.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <p class="font-bold text-indigo-900">2. Phản ví dụ về góc vuông và độ dài:</p>
+          <p class="text-slate-700 mt-1">Chuyển sang <strong>Nhìn từ trên xuống (Mặt sàn)</strong> và hỏi: <em>"Cửa sổ $ABCD$ là hình vuông ($\widehat{ABC} = 90^\circ$), vậy bóng $A'B'C'D'$ có còn là hình vuông không? Hãy kiểm tra góc $\widehat{A'B'C'}$ và tỉ số $\frac{A'B'}{AB}$ trên bảng đo."</em></p>
+          <p class="text-indigo-700 text-xs mt-1.5 font-medium">Mục tiêu: Giúp học sinh tránh ngộ nhận rằng phép chiếu song song bảo toàn góc và độ dài.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <p class="font-bold text-indigo-900">3. Dự đoán hình chiếu của hình tròn khi $\alpha$ thay đổi:</p>
+          <p class="text-slate-700 mt-1">Kéo thanh trượt $\alpha$ về $25^\circ$ rồi lên $70^\circ$: <em>"Bóng của hình tròn trên sàn là hình gì (elip)? Điều gì xảy ra với hình elip này khi tia nắng gần như thẳng đứng ($\alpha \to 90^\circ$) hoặc rất xiên ($\alpha$ nhỏ)?"</em></p>
+          <p class="text-indigo-700 text-xs mt-1.5 font-medium">Mục tiêu: Liên hệ trực giác với hình biểu diễn đường tròn trong không gian là hình elip.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
+          <p class="font-bold text-indigo-900">4. Trường hợp đặc biệt – Đường thẳng song song phương chiếu:</p>
+          <p class="text-slate-700 mt-1">Đặt câu hỏi tư duy: <em>"Nếu ta gắn thêm một thanh sắt thẳng song song với phương tia nắng $\vec{l}$, thì bóng của thanh sắt đó trên mặt sàn là một đoạn thẳng hay chỉ là một điểm?"</em></p>
+          <p class="text-indigo-700 text-xs mt-1.5 font-medium">Mục tiêu: Nhấn mạnh điều kiện "đường thẳng không song song với phương chiếu" trong định lý.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-200 py-4 px-4 mt-6 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto text-center text-xs sm:text-sm font-semibold tracking-wide">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </div>
+  </footer>
+
+  <!-- ==================== CUSTOM EXIT MODAL (NO alert/confirm) ==================== -->
+  <div id="exitModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Xác nhận thoát ứng dụng</h3>
+          <p class="text-xs text-slate-500">Bạn có chắc chắn muốn đóng tab mô phỏng này không?</p>
+        </div>
+      </div>
+
+      <div id="exitFallbackMsg" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+        Trình duyệt đã chặn lệnh tự động đóng tab vì lý do bảo mật. Bạn vui lòng nhấn tổ hợp phím <strong>Ctrl + W</strong> (hoặc <strong>Cmd + W</strong> trên macOS) hay bấm dấu <strong>X</strong> trên thẻ trình duyệt để đóng.
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnCancelExit" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Hủy bỏ
+        </button>
+        <button id="btnConfirmExit" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition">
+          Đóng trình duyệt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: 3D ENGINE & INTERACTION ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------- 1. SIMULATION STATE --------------------
+      const CONSTANTS = {
+        h: 2.6, // Chiều cao tâm O (m)
+        R: 1.4  // Bán kính cửa sổ tròn (m)
+      };
+
+      const state = {
+        mode: 'realistic',     // 'realistic' | 'textbook'
+        highlight: 'overview', // 'overview' | 'qA' | 'qB' | 'qC'
+        alphaDeg: 50.0,        // Góc cao tia nắng (độ)
+        betaDeg: -20.0,        // Góc lệch ngang (độ)
+        k: 0.50,               // Tỉ số AM/AC
+        isPlaying: false,
+        animTime: 0,
+        // Camera 3D Orbit
+        cam: {
+          yaw: 0.14,           // Góc xoay quanh trục Z (rad)
+          pitch: 0.36,         // Góc ngẩng/cúi (rad)
+          dist: 10.6,          // Khoảng cách camera tới target
+          target: { x: 0.25, y: 1.35, z: 1.65 },
+          fov: 44              // Độ mở góc nhìn (độ)
+        },
+        dragging: false,
+        lastPointer: { x: 0, y: 0 },
+        hoveredPoint: null,
+        projectedInteractivePoints: []
+      };
+
+      // -------------------- 2. DOM REFERENCES --------------------
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const tooltip = document.getElementById('pointTooltip');
+
+      const btnModeRealistic = document.getElementById('btnModeRealistic');
+      const btnModeTextbook = document.getElementById('btnModeTextbook');
+      const modeBadge = document.getElementById('modeBadge');
+
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnPlayText = document.getElementById('btnPlayText');
+      const btnReset = document.getElementById('btnReset');
+
+      const sliderAlpha = document.getElementById('sliderAlpha');
+      const sliderBeta = document.getElementById('sliderBeta');
+      const sliderK = document.getElementById('sliderK');
+      const valAlpha = document.getElementById('valAlpha');
+      const valBeta = document.getElementById('valBeta');
+      const valK = document.getElementById('valK');
+
+      const hlButtons = document.querySelectorAll('.hl-btn');
+      const camSGK = document.getElementById('camSGK');
+      const camTop = document.getElementById('camTop');
+      const cam3D = document.getElementById('cam3D');
+
+      const btnToggleSolution = document.getElementById('btnToggleSolution');
+      const btnToggleSolutionText = document.getElementById('btnToggleSolutionText');
+      const btnCloseSolution = document.getElementById('btnCloseSolution');
+      const solutionSection = document.getElementById('solutionSection');
+
+      const btnFullscreen = document.getElementById('btnFullscreen');
+      const btnFullscreenText = document.getElementById('btnFullscreenText');
+
+      const btnExitApp = document.getElementById('btnExitApp');
+      const exitModal = document.getElementById('exitModal');
+      const btnCancelExit = document.getElementById('btnCancelExit');
+      const btnConfirmExit = document.getElementById('btnConfirmExit');
+      const exitFallbackMsg = document.getElementById('exitFallbackMsg');
+
+      // Measurement DOM
+      const mDistO = document.getElementById('mDistO');
+      const mOAOC = document.getElementById('mOAOC');
+      const mOpApCp = document.getElementById('mOpApCp');
+      const mRatioO = document.getElementById('mRatioO');
+      const mRatioMOrig = document.getElementById('mRatioMOrig');
+      const mRatioMProj = document.getElementById('mRatioMProj');
+      const mABCD = document.getElementById('mABCD');
+      const mApBpCpDp = document.getElementById('mApBpCpDp');
+      const mAnglePar = document.getElementById('mAnglePar');
+      const mAngleABC = document.getElementById('mAngleABC');
+      const mScaleAB = document.getElementById('mScaleAB');
+
+      // -------------------- 3. MATH & GEOMETRY HELPERS --------------------
+      function degToRad(d) { return d * Math.PI / 180; }
+      function radToDeg(r) { return r * 180 / Math.PI; }
+
+      function dist3D(p1, p2) {
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const dz = p2.z - p1.z;
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
+      }
+
+      // Phép chiếu song song từ điểm P(x0, y0, z0) lên mặt sàn z = 0
+      function projectToFloor(p) {
+        const a = degToRad(state.alphaDeg);
+        const b = degToRad(state.betaDeg);
+        const cotA = 1 / Math.tan(a);
+        return {
+          x: p.x + p.z * cotA * Math.sin(b),
+          y: p.y + p.z * cotA * Math.cos(b),
+          z: 0
+        };
+      }
+
+      // Tính toàn bộ các điểm chính của bài toán
+      function computeGeometry() {
+        const { h, R } = CONSTANTS;
+        const O = { x: 0, y: 0, z: h };
+        const A = { x: -R, y: 0, z: h };
+        const C = { x: R, y: 0, z: h };
+        const D = { x: 0, y: 0, z: h + R };
+        const B = { x: 0, y: 0, z: h - R };
+        const M = { x: -R + 2 * R * state.k, y: 0, z: h };
+
+        const Op = projectToFloor(O);
+        const Ap = projectToFloor(A);
+        const Cp = projectToFloor(C);
+        const Dp = projectToFloor(D);
+        const Bp = projectToFloor(B);
+        const Mp = projectToFloor(M);
+
+        return { O, A, B, C, D, M, Op, Ap, Bp, Cp, Dp, Mp };
+      }
+
+      // -------------------- 4. 3D PERSPECTIVE CAMERA ENGINE --------------------
+      let canvasWidth = 800;
+      let canvasHeight = 500;
+
+      function getCameraBasis() {
+        const { yaw, pitch, dist, target } = state.cam;
+        // Camera nằm phía trước tường (y > 0) nhìn về target
+        const camX = target.x + dist * Math.cos(pitch) * Math.sin(yaw);
+        const camY = target.y + dist * Math.cos(pitch) * Math.cos(yaw);
+        const camZ = target.z + dist * Math.sin(pitch);
+
+        // Forward vector (từ camera tới target)
+        let fx = target.x - camX;
+        let fy = target.y - camY;
+        let fz = target.z - camZ;
+        const flen = Math.hypot(fx, fy, fz) || 1;
+        fx /= flen; fy /= flen; fz /= flen;
+
+        // World Up = (0, 0, 1)
+        const upX = 0, upY = 0, upZ = 1;
+        // Right = Forward x Up
+        let rx = fy * upZ - fz * upY;
+        let ry = fz * upX - fx * upZ;
+        let rz = fx * upY - fy * upX;
+        const rlen = Math.hypot(rx, ry, rz) || 1;
+        rx /= rlen; ry /= rlen; rz /= rlen;
+
+        // True Up = Right x Forward
+        const ux = ry * fz - rz * fy;
+        const uy = rz * fx - rx * fz;
+        const uz = rx * fy - ry * fx;
+
+        return {
+          pos: { x: camX, y: camY, z: camZ },
+          f: { x: fx, y: fy, z: fz },
+          r: { x: rx, y: ry, z: rz },
+          u: { x: ux, y: uy, z: uz }
+        };
+      }
+
+      function project3D(p, basis) {
+        const vx = p.x - basis.pos.x;
+        const vy = p.y - basis.pos.y;
+        const vz = p.z - basis.pos.z;
+
+        const cx = vx * basis.r.x + vy * basis.r.y + vz * basis.r.z;
+        const cy = vx * basis.u.x + vy * basis.u.y + vz * basis.u.z;
+        const cz = vx * basis.f.x + vy * basis.f.y + vz * basis.f.z;
+
+        if (cz <= 0.1) return null;
+
+        const fScale = (canvasHeight * 0.5) / Math.tan(degToRad(state.cam.fov * 0.5));
+        const sx = canvasWidth * 0.5 + (cx / cz) * fScale;
+        const sy = canvasHeight * 0.5 - (cy / cz) * fScale;
+        return { x: sx, y: sy, depth: cz };
+      }
+
+      // -------------------- 5. DRAWING HELPERS --------------------
+      function drawLine3D(p1, p2, basis, color, width = 2, dash = []) {
+        const s1 = project3D(p1, basis);
+        const s2 = project3D(p2, basis);
+        if (!s1 || !s2) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawArrow3D(p1, p2, basis, color, width = 2, arrowPos = 0.55) {
+        const s1 = project3D(p1, basis);
+        const s2 = project3D(p2, basis);
+        if (!s1 || !s2) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.moveTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.stroke();
+
+        // Mũi tên chỉ hướng chiếu
+        const mx = s1.x + (s2.x - s1.x) * arrowPos;
+        const my = s1.y + (s2.y - s1.y) * arrowPos;
+        const ang = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+        const headLen = 8 + width;
+
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx - headLen * Math.cos(ang - 0.42), my - headLen * Math.sin(ang - 0.42));
+        ctx.lineTo(mx - headLen * Math.cos(ang + 0.42), my - headLen * Math.sin(ang + 0.42));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Ký hiệu mũi tên song song (>>) ở giữa đoạn thẳng
+      function drawParallelTicks(p1, p2, basis, color) {
+        const s1 = project3D(p1, basis);
+        const s2 = project3D(p2, basis);
+        if (!s1 || !s2) return;
+        const ang = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+        const mx = (s1.x + s2.x) * 0.5;
+        const my = (s1.y + s2.y) * 0.5;
+
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        for (const offset of [-4, 3]) {
+          ctx.beginPath();
+          ctx.moveTo(offset - 5, -5);
+          ctx.lineTo(offset + 2, 0);
+          ctx.lineTo(offset - 5, 5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Ký hiệu bằng nhau (2 vạch gạch) cho trung điểm
+      function drawEqualTicks(p1, p2, basis, color) {
+        const s1 = project3D(p1, basis);
+        const s2 = project3D(p2, basis);
+        if (!s1 || !s2) return;
+        const ang = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+        const mx = (s1.x + s2.x) * 0.5;
+        const my = (s1.y + s2.y) * 0.5;
+
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-3, -6); ctx.lineTo(-3, 6);
+        ctx.moveTo(3, -6); ctx.lineTo(3, 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPolygon3D(pts3D, basis, fillStyle, strokeStyle = null, lineWidth = 1) {
+        const pts2D = pts3D.map(p => project3D(p, basis)).filter(Boolean);
+        if (pts2D.length < 3) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts2D[0].x, pts2D[0].y);
+        for (let i = 1; i < pts2D.length; i++) ctx.lineTo(pts2D[i].x, pts2D[i].y);
+        ctx.closePath();
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // -------------------- 6. SCENE RENDERERS --------------------
+      function drawFloorAndWall(basis, geom) {
+        const isReal = state.mode === 'realistic';
+        const wallXMin = -3.8, wallXMax = 4.2;
+        const wallZMax = 4.6;
+        const floorYMax = 5.4;
+
+        // 1. Mặt sàn (P) z = 0
+        const floorQuad = [
+          { x: wallXMin, y: 0, z: 0 },
+          { x: wallXMax, y: 0, z: 0 },
+          { x: wallXMax, y: floorYMax, z: 0 },
+          { x: wallXMin, y: floorYMax, z: 0 }
+        ];
+
+        if (isReal) {
+          // Sàn nhà tông ấm có gradient
+          const pTop = project3D({ x: 0, y: 0, z: 0 }, basis);
+          const pBot = project3D({ x: 0, y: floorYMax, z: 0 }, basis);
+          let grad = '#e7e0d2';
+          if (pTop && pBot) {
+            grad = ctx.createLinearGradient(pTop.x, pTop.y, pBot.x, pBot.y);
+            grad.addColorStop(0, '#d6cbb8');
+            grad.addColorStop(0.5, '#e8dfd1');
+            grad.addColorStop(1, '#f3ede2');
+          }
+          drawPolygon3D(floorQuad, basis, grad, '#cbd5e1', 1);
+
+          // Đường vân gỗ/gạch nhẹ trên sàn
+          for (let x = -3.2; x <= 3.8; x += 0.8) {
+            drawLine3D({ x, y: 0, z: 0 }, { x, y: floorYMax, z: 0 }, basis, 'rgba(120, 95, 65, 0.12)', 1);
+          }
+          for (let y = 0.6; y < floorYMax; y += 0.9) {
+            drawLine3D({ x: wallXMin, y, z: 0 }, { x: wallXMax, y, z: 0 }, basis, 'rgba(120, 95, 65, 0.08)', 1);
+          }
+        } else {
+          // Chế độ Sách giáo khoa: mặt phẳng (P) màu xám trắng rất nhạt + lưới tọa độ mảnh
+          drawPolygon3D(floorQuad, basis, '#f8fafc', '#cbd5e1', 1.2);
+          for (let x = -3; x <= 4; x += 1) {
+            drawLine3D({ x, y: 0, z: 0 }, { x, y: floorYMax, z: 0 }, basis, 'rgba(148, 163, 184, 0.28)', 0.8);
+          }
+          for (let y = 1; y <= 5; y += 1) {
+            drawLine3D({ x: wallXMin, y, z: 0 }, { x: wallXMax, y, z: 0 }, basis, 'rgba(148, 163, 184, 0.28)', 0.8);
+          }
+          // Ký hiệu mặt phẳng (P)
+          const pLabel = project3D({ x: 3.45, y: 4.75, z: 0 }, basis);
+          if (pLabel) {
+            ctx.save();
+            ctx.font = 'italic 600 15px Inter, sans-serif';
+            ctx.fillStyle = '#475569';
+            ctx.fillText('(P)', pLabel.x, pLabel.y);
+            ctx.restore();
+          }
+        }
+
+        // 2. Bức tường gạch y = 0
+        const wallQuad = [
+          { x: wallXMin, y: 0, z: 0 },
+          { x: wallXMax, y: 0, z: 0 },
+          { x: wallXMax, y: 0, z: wallZMax },
+          { x: wallXMin, y: 0, z: wallZMax }
+        ];
+
+        if (isReal) {
+          const wTop = project3D({ x: 0, y: 0, z: wallZMax }, basis);
+          const wBot = project3D({ x: 0, y: 0, z: 0 }, basis);
+          let wGrad = '#e2e8f0';
+          if (wTop && wBot) {
+            wGrad = ctx.createLinearGradient(wTop.x, wTop.y, wBot.x, wBot.y);
+            wGrad.addColorStop(0, '#f1ece4');
+            wGrad.addColorStop(1, '#d9d2c5');
+          }
+          drawPolygon3D(wallQuad, basis, wGrad, '#94a3b8', 1);
+        } else {
+          drawPolygon3D(wallQuad, basis, '#f1f5f9', '#cbd5e1', 1);
+        }
+
+        // Vẽ lưới gạch trên tường
+        const brickH = 0.26;
+        const brickW = 0.56;
+        const rows = Math.floor(wallZMax / brickH);
+        const mortarColor = isReal ? 'rgba(120, 113, 108, 0.35)' : 'rgba(148, 163, 184, 0.45)';
+        for (let r = 1; r <= rows; r++) {
+          const z = r * brickH;
+          drawLine3D({ x: wallXMin, y: 0, z }, { x: wallXMax, y: 0, z }, basis, mortarColor, isReal ? 1 : 0.8);
+          const offset = (r % 2 === 0) ? 0 : brickW * 0.5;
+          for (let x = wallXMin + offset; x < wallXMax; x += brickW) {
+            if (x > wallXMin && x < wallXMax) {
+              drawLine3D({ x, y: 0, z: z - brickH }, { x, y: 0, z }, basis, mortarColor, isReal ? 1 : 0.8);
+            }
+          }
+        }
+
+        // Chân tường
+        drawLine3D({ x: wallXMin, y: 0, z: 0 }, { x: wallXMax, y: 0, z: 0 }, basis, isReal ? '#78716c' : '#94a3b8', 1.8);
+      }
+
+      // Vẽ chậu cây lưỡi hổ bên phải cửa sổ (x = 2.65, y = 0.32, z = 0)
+      function drawSnakePlant(basis) {
+        const isReal = state.mode === 'realistic';
+        const px = 2.65, py = 0.35;
+
+        // Bóng chậu cây trên sàn
+        const shadowPts = [];
+        for (let i = 0; i < 20; i++) {
+          const th = (i / 20) * Math.PI * 2;
+          shadowPts.push({
+            x: px + Math.cos(th) * 0.48 + (isReal ? -0.12 : 0),
+            y: py + Math.sin(th) * 0.28 + (isReal ? 0.14 : 0),
+            z: 0.005
+          });
+        }
+        drawPolygon3D(shadowPts, basis, isReal ? 'rgba(30, 41, 59, 0.25)' : 'rgba(100, 116, 139, 0.35)');
+
+        // Các lá lưỡi hổ (dựng thẳng đứng từ tâm chậu)
+        const leaves = [
+          { dx: -0.22, h: 1.45, lean: -0.14, w: 0.11 },
+          { dx: -0.11, h: 1.72, lean: -0.05, w: 0.12 },
+          { dx: 0.0,   h: 1.85, lean: 0.02,  w: 0.13 },
+          { dx: 0.12,  h: 1.65, lean: 0.08,  w: 0.12 },
+          { dx: 0.22,  h: 1.38, lean: 0.16,  w: 0.11 }
+        ];
+
+        leaves.forEach((lf, idx) => {
+          const baseZ = 0.48;
+          const pts = [
+            { x: px + lf.dx - lf.w, y: py, z: baseZ },
+            { x: px + lf.dx + lf.w, y: py, z: baseZ },
+            { x: px + lf.dx + lf.lean + lf.w * 0.55, y: py, z: baseZ + lf.h * 0.65 },
+            { x: px + lf.dx + lf.lean, y: py, z: baseZ + lf.h },
+            { x: px + lf.dx + lf.lean - lf.w * 0.55, y: py, z: baseZ + lf.h * 0.65 }
+          ];
+          const leafFill = (idx % 2 === 0) ? (isReal ? '#15803d' : '#16a34a') : (isReal ? '#166534' : '#22c55e');
+          drawPolygon3D(pts, basis, leafFill, '#eab308', 1.4);
+        });
+
+        // Thân chậu (hình thang bo nhẹ)
+        const potQuad = [
+          { x: px - 0.30, y: py, z: 0.02 },
+          { x: px + 0.30, y: py, z: 0.02 },
+          { x: px + 0.38, y: py, z: 0.56 },
+          { x: px - 0.38, y: py, z: 0.56 }
+        ];
+        drawPolygon3D(potQuad, basis, isReal ? '#94a3b8' : '#cbd5e1', '#64748b', 1.2);
+
+        // Họa tiết chấm cam trên chậu
+        const dots = [
+          { x: px - 0.16, z: 0.22 },
+          { x: px + 0.02, z: 0.36 },
+          { x: px + 0.18, z: 0.18 },
+          { x: px - 0.14, z: 0.44 },
+          { x: px + 0.16, z: 0.42 }
+        ];
+        dots.forEach(d => {
+          const sp = project3D({ x: d.x, y: py, z: d.z }, basis);
+          if (sp) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.fillStyle = '#fb923c';
+            ctx.arc(sp.x, sp.y, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      // Vẽ cửa sổ tròn + hình vuông ABCD trên tường
+      function drawWindowAndBars(basis, geom) {
+        const isReal = state.mode === 'realistic';
+        const { h, R } = CONSTANTS;
+        const segments = 64;
+        const circlePts = [];
+        for (let i = 0; i < segments; i++) {
+          const th = (i / segments) * Math.PI * 2;
+          circlePts.push({ x: R * Math.cos(th), y: 0.01, z: h + R * Math.sin(th) });
+        }
+
+        // Nền sáng bên trong cửa sổ tròn
+        if (isReal) {
+          const cCenter = project3D({ x: 0, y: 0.01, z: h }, basis);
+          let skyFill = '#fffbeb';
+          if (cCenter) {
+            const radGrad = ctx.createRadialGradient(cCenter.x, cCenter.y, 5, cCenter.x, cCenter.y, 120);
+            radGrad.addColorStop(0, '#ffffff');
+            radGrad.addColorStop(0.65, '#fef3c7');
+            radGrad.addColorStop(1, '#fde68a');
+            skyFill = radGrad;
+          }
+          drawPolygon3D(circlePts, basis, skyFill, '#78350f', 5.5);
+        } else {
+          drawPolygon3D(circlePts, basis, '#ffffff', '#0f172a', 2.2);
+        }
+
+        // Các thanh song cửa mặc định
+        const barColor = isReal ? '#78350f' : '#0f172a';
+        const barW = isReal ? 3.2 : 2.0;
+        const { A, B, C, D, O } = geom;
+
+        drawLine3D(A, B, basis, barColor, barW);
+        drawLine3D(B, C, basis, barColor, barW);
+        drawLine3D(C, D, basis, barColor, barW);
+        drawLine3D(D, A, basis, barColor, barW);
+        drawLine3D(A, C, basis, barColor, barW);
+        drawLine3D(B, D, basis, barColor, barW);
+      }
+
+      // Vẽ bóng hình elip & hình bình hành A'B'C'D' trên mặt sàn
+      function drawFloorShadow(basis, geom) {
+        const isReal = state.mode === 'realistic';
+        const { h, R } = CONSTANTS;
+        const segments = 64;
+        const ellipsePts = [];
+        for (let i = 0; i < segments; i++) {
+          const th = (i / segments) * Math.PI * 2;
+          const pWall = { x: R * Math.cos(th), y: 0, z: h + R * Math.sin(th) };
+          ellipsePts.push(projectToFloor(pWall));
+        }
+
+        if (isReal) {
+          // Vệt nắng sáng hình elip trên sàn
+          drawPolygon3D(ellipsePts, basis, 'rgba(254, 243, 199, 0.72)', 'rgba(120, 53, 15, 0.55)', 3.2);
+        } else {
+          drawPolygon3D(ellipsePts, basis, 'rgba(255, 255, 255, 0.65)', '#0f172a', 2.0);
+        }
+
+        const { Ap, Bp, Cp, Dp } = geom;
+        const sColor = isReal ? 'rgba(71, 45, 25, 0.72)' : '#0f172a';
+        const sW = isReal ? 2.6 : 1.8;
+
+        drawLine3D(Ap, Bp, basis, sColor, sW);
+        drawLine3D(Bp, Cp, basis, sColor, sW);
+        drawLine3D(Cp, Dp, basis, sColor, sW);
+        drawLine3D(Dp, Ap, basis, sColor, sW);
+        drawLine3D(Ap, Cp, basis, sColor, sW);
+        drawLine3D(Bp, Dp, basis, sColor, sW);
+      }
+
+      // Vẽ các tia nắng chiếu song song
+      function drawSunRays(basis, geom) {
+        const isReal = state.mode === 'realistic';
+        const { A, B, C, D, O, M, Ap, Bp, Cp, Dp, Op, Mp } = geom;
+
+        if (isReal) {
+          // Hiệu ứng chùm sáng thể tích mềm mại
+          drawPolygon3D([A, D, Dp, Ap], basis, 'rgba(251, 191, 36, 0.11)');
+          drawPolygon3D([C, D, Dp, Cp], basis, 'rgba(251, 191, 36, 0.09)');
+        }
+
+        const rayColor = isReal ? 'rgba(245, 158, 11, 0.75)' : '#f59e0b';
+        const rayW = isReal ? 1.8 : 2.1;
+
+        drawArrow3D(A, Ap, basis, rayColor, rayW, 0.52);
+        drawArrow3D(B, Bp, basis, rayColor, rayW, 0.52);
+        drawArrow3D(C, Cp, basis, rayColor, rayW, 0.52);
+        drawArrow3D(D, Dp, basis, rayColor, rayW, 0.52);
+        drawArrow3D(O, Op, basis, rayColor, rayW, 0.52);
+
+        // Nếu M khác O thì vẽ thêm tia MM' màu tím
+        if (Math.abs(state.k - 0.5) > 0.015) {
+          drawArrow3D(M, Mp, basis, '#9333ea', 2.2, 0.52);
+        }
+
+        // Trong chế độ SGK vẽ thêm mũi tên phương chiếu l
+        if (!isReal) {
+          const lStart = { x: -2.6, y: 0.4, z: 3.6 };
+          const lEnd = projectToFloor({ x: -2.6, y: 0.4, z: 2.3 });
+          const lMid = {
+            x: lStart.x + (lEnd.x - lStart.x) * 0.55,
+            y: lStart.y + (lEnd.y - lStart.y) * 0.55,
+            z: lStart.z + (lEnd.z - lStart.z) * 0.55
+          };
+          drawArrow3D(lStart, lMid, basis, '#ea580c', 2.4, 0.95);
+          const sLbl = project3D(lStart, basis);
+          if (sLbl) {
+            ctx.save();
+            ctx.font = 'italic 700 15px Inter, sans-serif';
+            ctx.fillStyle = '#ea580c';
+            ctx.fillText('ℓ', sLbl.x - 14, sLbl.y + 4);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Nhấn mạnh trực quan theo từng câu hỏi HĐ2
+      function drawHighlights(basis, geom) {
+        const { A, B, C, D, O, Ap, Bp, Cp, Dp, Op } = geom;
+
+        if (state.highlight === 'qA') {
+          // Câu a: O' thuộc A'C'
+          drawLine3D(A, C, basis, '#e11d48', 4.0);
+          drawLine3D(Ap, Cp, basis, '#e11d48', 4.2);
+          drawArrow3D(O, Op, basis, '#2563eb', 3.4, 0.55);
+
+          const sOp = project3D(Op, basis);
+          if (sOp) {
+            ctx.save();
+            ctx.fillStyle = '#e11d48';
+            ctx.font = '700 12px Inter, sans-serif';
+            const txt = "Thẳng hàng (O' ∈ A'C')";
+            const tw = ctx.measureText(txt).width;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(sOp.x + 14, sOp.y - 28, tw + 14, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#be123c';
+            ctx.fillText(txt, sOp.x + 21, sOp.y - 13);
+            ctx.restore();
+          }
+        } else if (state.highlight === 'qB') {
+          // Câu b: A'B' // C'D'
+          drawLine3D(A, B, basis, '#059669', 4.2);
+          drawLine3D(C, D, basis, '#059669', 4.2);
+          drawLine3D(Ap, Bp, basis, '#7c3aed', 4.4);
+          drawLine3D(Cp, Dp, basis, '#7c3aed', 4.4);
+
+          drawParallelTicks(A, B, basis, '#059669');
+          drawParallelTicks(C, D, basis, '#059669');
+          drawParallelTicks(Ap, Bp, basis, '#7c3aed');
+          drawParallelTicks(Cp, Dp, basis, '#7c3aed');
+        } else if (state.highlight === 'qC') {
+          // Câu c: O' là trung điểm A'C'
+          drawLine3D(A, C, basis, '#0284c7', 3.8);
+          drawLine3D(Ap, Cp, basis, '#0284c7', 4.0);
+          drawEqualTicks(A, O, basis, '#0284c7');
+          drawEqualTicks(O, C, basis, '#0284c7');
+          drawEqualTicks(Ap, Op, basis, '#e11d48');
+          drawEqualTicks(Op, Cp, basis, '#e11d48');
+
+          // Hiển thị độ dài O'A' và O'C' ngay trên hình
+          const lenOA = dist3D(Op, Ap).toFixed(2) + ' m';
+          const lenOC = dist3D(Op, Cp).toFixed(2) + ' m';
+          const mid1 = project3D({ x: (Ap.x + Op.x) / 2, y: (Ap.y + Op.y) / 2, z: 0 }, basis);
+          const mid2 = project3D({ x: (Cp.x + Op.x) / 2, y: (Cp.y + Op.y) / 2, z: 0 }, basis);
+          [ { m: mid1, t: lenOA }, { m: mid2, t: lenOC } ].forEach(item => {
+            if (!item.m) return;
+            ctx.save();
+            ctx.font = '700 11px Inter, sans-serif';
+            const tw = ctx.measureText(item.t).width;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.strokeStyle = '#e11d48';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(item.m.x - tw / 2 - 5, item.m.y + 10, tw + 10, 19, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#be123c';
+            ctx.fillText(item.t, item.m.x - tw / 2, item.m.y + 23);
+            ctx.restore();
+          });
+        }
+      }
+
+      // Vẽ các điểm & nhãn sắc nét
+      function drawPointsAndLabels(basis, geom) {
+        const isReal = state.mode === 'realistic';
+        const { A, B, C, D, O, M, Ap, Bp, Cp, Dp, Op, Mp } = geom;
+
+        const ptsList = [
+          { name: 'A', p: A, ox: -18, oy: -4 },
+          { name: 'B', p: B, ox: 12, oy: 16 },
+          { name: 'C', p: C, ox: 14, oy: -4 },
+          { name: 'D', p: D, ox: 10, oy: -12 },
+          { name: 'O', p: O, ox: 10, oy: -10 },
+          { name: "A'", p: Ap, ox: -22, oy: 14 },
+          { name: "B'", p: Bp, ox: 12, oy: -10 },
+          { name: "C'", p: Cp, ox: 14, oy: 12 },
+          { name: "D'", p: Dp, ox: -18, oy: 20 },
+          { name: "O'", p: Op, ox: 6, oy: 18 }
+        ];
+
+        if (Math.abs(state.k - 0.5) > 0.015) {
+          ptsList.push({ name: 'M', p: M, ox: 0, oy: -14, isM: true });
+          ptsList.push({ name: "M'", p: Mp, ox: 0, oy: -14, isM: true });
+        }
+
+        state.projectedInteractivePoints = [];
+
+        ptsList.forEach(item => {
+          const sp = project3D(item.p, basis);
+          if (!sp) return;
+
+          state.projectedInteractivePoints.push({
+            name: item.name,
+            p3d: item.p,
+            sx: sp.x,
+            sy: sp.y
+          });
+
+          const isHovered = state.hoveredPoint && state.hoveredPoint.name === item.name;
+          const dotColor = item.isM ? '#9333ea' : (isReal ? '#0f172a' : '#0284c7');
+
+          // Vẽ chấm điểm
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, isHovered ? 6 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = isHovered ? '#e11d48' : dotColor;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Vẽ nhãn điểm
+          const lx = sp.x + item.ox;
+          const ly = sp.y + item.oy;
+
+          if (isReal) {
+            // Nền tròn nhỏ sắc nét để không lẫn vào nền gạch/sàn
+            ctx.beginPath();
+            ctx.arc(lx, ly - 4, 11, 0, Math.PI * 2);
+            ctx.fillStyle = item.isM ? 'rgba(147, 51, 234, 0.92)' : 'rgba(255, 255, 255, 0.92)';
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = item.isM ? '#ffffff' : '#0284c7';
+            ctx.stroke();
+
+            ctx.font = 'italic 700 13px Inter, sans-serif';
+            ctx.fillStyle = item.isM ? '#ffffff' : '#0369a1';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.name, lx, ly + 0.5);
+          } else {
+            // Chế độ SGK: chữ in nghiêng xanh dương chuẩn SGK
+            ctx.font = 'italic 700 15px Inter, sans-serif';
+            ctx.fillStyle = item.isM ? '#9333ea' : '#0284c7';
+            ctx.textAlign = 'center';
+            ctx.fillText(item.name, lx, ly);
+          }
+          ctx.restore();
+        });
+      }
+
+      // -------------------- 7. MAIN RENDER & MEASUREMENTS --------------------
+      function updateMeasurements(geom) {
+        const { A, B, C, D, O, M, Ap, Bp, Cp, Dp, Op, Mp } = geom;
+
+        // 1. Khoảng cách từ O' đến A'C'
+        const vAC = { x: Cp.x - Ap.x, y: Cp.y - Ap.y };
+        const vAO = { x: Op.x - Ap.x, y: Op.y - Ap.y };
+        const cross = Math.abs(vAC.x * vAO.y - vAC.y * vAO.x);
+        const lenACp = Math.hypot(vAC.x, vAC.y) || 1;
+        const distOpToACp = cross / lenACp;
+        mDistO.textContent = distOpToACp.toFixed(2) + ' m';
+
+        // 2. OA, OC và O'A', O'C'
+        const oa = dist3D(O, A);
+        const oc = dist3D(O, C);
+        const oap = dist3D(Op, Ap);
+        const ocp = dist3D(Op, Cp);
+        mOAOC.textContent = `${oa.toFixed(2)} m / ${oc.toFixed(2)} m`;
+        mOpApCp.textContent = `${oap.toFixed(2)} m / ${ocp.toFixed(2)} m`;
+        mRatioO.textContent = `Tỉ số = ${(oap / ocp).toFixed(2)}`;
+
+        // 3. Tỉ số điểm M
+        const ma = dist3D(M, A);
+        const mc = dist3D(M, C);
+        const map = dist3D(Mp, Ap);
+        const mcp = dist3D(Mp, Cp);
+        mRatioMOrig.textContent = (ma / mc).toFixed(2);
+        mRatioMProj.textContent = (map / mcp).toFixed(2);
+
+        // 4. AB, CD và A'B', C'D' + góc giữa hai vectơ
+        const ab = dist3D(A, B);
+        const cd = dist3D(C, D);
+        const abp = dist3D(Ap, Bp);
+        const cdp = dist3D(Cp, Dp);
+        mABCD.textContent = `${ab.toFixed(2)} m / ${cd.toFixed(2)} m`;
+        mApBpCpDp.textContent = `${abp.toFixed(2)} m / ${cdp.toFixed(2)} m`;
+
+        // Vectơ A'B' và D'C' cùng hướng
+        const u1 = { x: Bp.x - Ap.x, y: Bp.y - Ap.y };
+        const u2 = { x: Cp.x - Dp.x, y: Cp.y - Dp.y };
+        const dotPar = u1.x * u2.x + u1.y * u2.y;
+        const cosPar = Math.max(-1, Math.min(1, dotPar / ((Math.hypot(u1.x, u1.y) * Math.hypot(u2.x, u2.y)) || 1)));
+        const anglePar = radToDeg(Math.acos(cosPar));
+        mAnglePar.textContent = `Góc = ${anglePar.toFixed(1)}° (//)`;
+
+        // 5. Góc A'B'C' và tỉ số độ dài A'B'/AB
+        const vBA = { x: Ap.x - Bp.x, y: Ap.y - Bp.y };
+        const vBC = { x: Cp.x - Bp.x, y: Cp.y - Bp.y };
+        const dotABC = vBA.x * vBC.x + vBA.y * vBC.y;
+        const cosABC = Math.max(-1, Math.min(1, dotABC / ((Math.hypot(vBA.x, vBA.y) * Math.hypot(vBC.x, vBC.y)) || 1)));
+        const angleABC = radToDeg(Math.acos(cosABC));
+        mAngleABC.textContent = `Góc: ${angleABC.toFixed(1)}°`;
+        mScaleAB.textContent = `A'B'/AB = ${(abp / ab).toFixed(2)}`;
+      }
+
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Nền canvas
+        if (state.mode === 'realistic') {
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+          bgGrad.addColorStop(0, '#e2e8f0');
+          bgGrad.addColorStop(1, '#f8fafc');
+          ctx.fillStyle = bgGrad;
+        } else {
+          ctx.fillStyle = '#ffffff';
+        }
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        const basis = getCameraBasis();
+        const geom = computeGeometry();
+
+        drawFloorAndWall(basis, geom);
+        drawFloorShadow(basis, geom);
+        drawWindowAndBars(basis, geom);
+        drawSnakePlant(basis);
+        drawSunRays(basis, geom);
+        drawHighlights(basis, geom);
+        drawPointsAndLabels(basis, geom);
+
+        ctx.restore();
+        updateMeasurements(geom);
+      }
+
+      // -------------------- 8. ANIMATION LOOP --------------------
+      function animate(timestamp) {
+        if (state.isPlaying) {
+          state.animTime += 0.016;
+          // Chuyển động mềm mại của mặt trời trong ngày
+          state.betaDeg = Math.sin(state.animTime * 0.7) * 38;
+          state.alphaDeg = 46 + Math.cos(state.animTime * 0.7) * 16;
+
+          sliderAlpha.value = state.alphaDeg.toFixed(1);
+          sliderBeta.value = state.betaDeg.toFixed(1);
+          valAlpha.textContent = state.alphaDeg.toFixed(1) + '°';
+          valBeta.textContent = (state.betaDeg > 0 ? '+' : '') + state.betaDeg.toFixed(1) + '°';
+        }
+        render();
+        requestAnimationFrame(animate);
+      }
+
+      // -------------------- 9. RESIZE OBSERVER --------------------
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvasWidth = rect.width;
+        canvasHeight = rect.height;
+        canvas.width = Math.round(canvasWidth * dpr);
+        canvas.height = Math.round(canvasHeight * dpr);
+        render();
+      }
+
+      const ro = new ResizeObserver(() => resizeCanvas());
+      ro.observe(canvasWrapper);
+
+      // -------------------- 10. CANVAS INTERACTIONS (MOUSE & TOUCH) --------------------
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function onPointerDown(e) {
+        state.dragging = true;
+        state.lastPointer = getPointerPos(e);
+      }
+
+      function onPointerMove(e) {
+        const pos = getPointerPos(e);
+        if (state.dragging) {
+          const dx = pos.x - state.lastPointer.x;
+          const dy = pos.y - state.lastPointer.y;
+          state.cam.yaw -= dx * 0.007;
+          state.cam.pitch = Math.max(0.05, Math.min(1.48, state.cam.pitch + dy * 0.007));
+          state.lastPointer = pos;
+          tooltip.classList.add('hidden');
+          return;
+        }
+
+        // Hover detection cho tooltip tọa độ 3D
+        let found = null;
+        let minDist = 18;
+        for (const pt of state.projectedInteractivePoints) {
+          const d = Math.hypot(pos.x - pt.sx, pos.y - pt.sy);
+          if (d < minDist) {
+            minDist = d;
+            found = pt;
+          }
+        }
+        state.hoveredPoint = found;
+
+        if (found) {
+          const { x, y, z } = found.p3d;
+          tooltip.innerHTML = `<span class="text-sky-300 font-bold">${found.name}</span> (${x.toFixed(2)} m; ${y.toFixed(2)} m; ${z.toFixed(2)} m)`;
+          tooltip.style.left = Math.min(canvasWidth - 190, Math.max(10, found.sx + 12)) + 'px';
+          tooltip.style.top = Math.max(10, found.sy - 36) + 'px';
+          tooltip.classList.remove('hidden');
+        } else {
+          tooltip.classList.add('hidden');
+        }
+      }
+
+      function onPointerUp() {
+        state.dragging = false;
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+      canvas.addEventListener('touchstart', onPointerDown, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (state.dragging) e.preventDefault();
+        onPointerMove(e);
+      }, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // -------------------- 11. UI CONTROLS EVENTS --------------------
+      // Mode Toggle
+      function setMode(newMode) {
+        state.mode = newMode;
+        if (newMode === 'realistic') {
+          btnModeRealistic.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-sky-700 shadow-sm';
+          btnModeTextbook.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+          modeBadge.textContent = 'Chế độ: Chân thực';
+          modeBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        } else {
+          btnModeTextbook.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-sky-700 shadow-sm';
+          btnModeRealistic.className = 'px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+          modeBadge.textContent = 'Chế độ: Sách giáo khoa (4.56a)';
+          modeBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800';
+        }
+      }
+
+      btnModeRealistic.addEventListener('click', () => setMode('realistic'));
+      btnModeTextbook.addEventListener('click', () => setMode('textbook'));
+
+      // Highlight Buttons
+      hlButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.highlight = btn.dataset.hl;
+          hlButtons.forEach(b => {
+            if (b === btn) {
+              b.className = 'hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-sky-600 text-white shadow-sm transition';
+            } else {
+              b.className = 'hl-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+            }
+          });
+        });
+      });
+
+      // Camera Presets
+      camSGK.addEventListener('click', () => {
+        state.cam.yaw = 0.14;
+        state.cam.pitch = 0.36;
+        state.cam.dist = 10.6;
+        state.cam.target = { x: 0.25, y: 1.35, z: 1.65 };
+      });
+
+      camTop.addEventListener('click', () => {
+        state.cam.yaw = 0.0;
+        state.cam.pitch = 1.45;
+        state.cam.dist = 9.2;
+        state.cam.target = { x: -0.3, y: 2.1, z: 0.0 };
+      });
+
+      cam3D.addEventListener('click', () => {
+        state.cam.yaw = 0.62;
+        state.cam.pitch = 0.42;
+        state.cam.dist = 11.2;
+        state.cam.target = { x: 0.2, y: 1.4, z: 1.5 };
+      });
+
+      // Sliders
+      sliderAlpha.addEventListener('input', () => {
+        state.alphaDeg = parseFloat(sliderAlpha.value);
+        valAlpha.textContent = state.alphaDeg.toFixed(1) + '°';
+      });
+
+      sliderBeta.addEventListener('input', () => {
+        state.betaDeg = parseFloat(sliderBeta.value);
+        valBeta.textContent = (state.betaDeg > 0 ? '+' : '') + state.betaDeg.toFixed(1) + '°';
+      });
+
+      sliderK.addEventListener('input', () => {
+        state.k = parseFloat(sliderK.value);
+        valK.textContent = Math.abs(state.k - 0.5) < 0.015
+          ? `${state.k.toFixed(2)} (M ≡ O)`
+          : state.k.toFixed(2);
+      });
+
+      // Play / Pause
+      btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        if (state.isPlaying) {
+          btnPlayText.textContent = 'Tạm dừng';
+          btnPlayPause.classList.replace('bg-sky-600', 'bg-amber-600');
+          btnPlayPause.classList.replace('hover:bg-sky-700', 'hover:bg-amber-700');
+        } else {
+          btnPlayText.textContent = 'Phát nắng';
+          btnPlayPause.classList.replace('bg-amber-600', 'bg-sky-600');
+          btnPlayPause.classList.replace('hover:bg-amber-700', 'hover:bg-sky-700');
+        }
+      });
+
+      // Reset
+      btnReset.addEventListener('click', () => {
+        state.isPlaying = false;
+        btnPlayText.textContent = 'Phát nắng';
+        btnPlayPause.classList.replace('bg-amber-600', 'bg-sky-600');
+        btnPlayPause.classList.replace('hover:bg-amber-700', 'hover:bg-sky-700');
+
+        state.alphaDeg = 50.0;
+        state.betaDeg = -20.0;
+        state.k = 0.50;
+        sliderAlpha.value = 50;
+        sliderBeta.value = -20;
+        sliderK.value = 0.50;
+        valAlpha.textContent = '50.0°';
+        valBeta.textContent = '-20.0°';
+        valK.textContent = '0.50 (M ≡ O)';
+
+        state.cam.yaw = 0.14;
+        state.cam.pitch = 0.36;
+        state.cam.dist = 10.6;
+        state.cam.target = { x: 0.25, y: 1.35, z: 1.65 };
+      });
+
+      // Solution Toggle
+      function toggleSolution() {
+        const isHidden = solutionSection.classList.contains('hidden');
+        if (isHidden) {
+          solutionSection.classList.remove('hidden');
+          btnToggleSolutionText.textContent = 'Ẩn Lời giải';
+          solutionSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          solutionSection.classList.add('hidden');
+          btnToggleSolutionText.textContent = 'Xem Lời giải';
+        }
+      }
+      btnToggleSolution.addEventListener('click', toggleSolution);
+      btnCloseSolution.addEventListener('click', toggleSolution);
+
+      // Fullscreen API
+      btnFullscreen.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          btnFullscreenText.textContent = 'Thoát toàn màn hình';
+        } else {
+          btnFullscreenText.textContent = 'Toàn màn hình';
+        }
+      });
+
+      // Exit Modal
+      btnExitApp.addEventListener('click', () => {
+        exitFallbackMsg.classList.add('hidden');
+        exitModal.classList.remove('hidden');
+      });
+
+      btnCancelExit.addEventListener('click', () => {
+        exitModal.classList.add('hidden');
+      });
+
+      btnConfirmExit.addEventListener('click', () => {
+        window.close();
+        // Nếu trình duyệt chặn window.close(), hiển thị thông báo hướng dẫn
+        exitFallbackMsg.classList.remove('hidden');
+      });
+
+      // Start on load
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

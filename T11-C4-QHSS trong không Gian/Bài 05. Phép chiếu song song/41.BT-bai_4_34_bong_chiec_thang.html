@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài 4.34 (Toán 11): Bóng của chiếc thang dưới ánh mặt trời</title>
+
+  <!-- Nạp duy nhất CDN MathJax 3 để hiển thị công thức toán học -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: { typeset: true }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* ==========================================================================
+       BIẾN THIẾT KẾ & BỐ CỤC CHUNG (RESPONSIVE DESKTOP, MÁY CHIẾU & MOBILE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       1. HEADER & THANH CÔNG CỤ CHÍNH
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #78350f 52%, #b45309 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.15rem, 2vw, 1.64rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .header-title .subtitle {
+      font-size: 0.87rem;
+      color: #fde68a;
+      margin-top: 2px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-hdr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .btn-hdr:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-hdr.btn-play {
+      background: #16a34a;
+      border-color: #4ade80;
+    }
+
+    .btn-hdr.btn-play:hover {
+      background: #15803d;
+    }
+
+    .btn-hdr.btn-play.playing {
+      background: #d97706;
+      border-color: #fbbf24;
+    }
+
+    .btn-hdr.btn-sol {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    .btn-hdr.btn-sol:hover {
+      background: #115e59;
+    }
+
+    .btn-hdr.btn-exit {
+      background: rgba(220, 38, 38, 0.88);
+      border-color: #fca5a5;
+    }
+
+    .btn-hdr.btn-exit:hover {
+      background: #b91c1c;
+    }
+
+    .problem-banner {
+      background: rgba(255, 255, 255, 0.12);
+      border-left: 4px solid #fbbf24;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 9px 14px;
+      font-size: clamp(0.89rem, 1.15vw, 0.97rem);
+      color: #fefce8;
+    }
+
+    .tag-ex {
+      display: inline-block;
+      background: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-size: 0.83rem;
+    }
+
+    /* ==========================================================================
+       2. KHU VỰC MÔ PHỎNG 3D (66% TRÁI) & BẢNG ĐIỀU KHIỂN (34% PHẢI)
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 66%) minmax(0, 34%);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-topbar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .hint-pill {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #simCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-width: calc(100% - 24px);
+    }
+
+    .stage-badge.ok { border-color: #22c55e; background: #f0fdf4; color: #166534; }
+    .stage-badge.warn { border-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .stage-badge.err { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+    .canvas-bottombar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 11px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Cột phải: Bảng điều khiển */
+    .control-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--amber);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .sub-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .light-mode-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-light {
+      width: 100%;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .btn-light:hover {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .btn-light.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-light.active.warn-active {
+      background: #d97706;
+      border-color: #b45309;
+    }
+
+    .btn-light.active.err-active {
+      background: #dc2626;
+      border-color: #b91c1c;
+    }
+
+    .slider-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       3. SECTION THÔNG SỐ THỜI GIAN THỰC & GIẢI THÍCH BIẾN
+       ========================================================================== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .section-card {
+      padding: 18px 20px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 19px;
+      background: var(--amber);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .metrics-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 54%;
+    }
+
+    .metrics-table td {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .pill-ok { background: var(--success-bg); color: var(--success); border: 1px solid #86efac; }
+    .pill-warn { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .pill-err { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    .var-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-muted);
+    }
+
+    .var-table td:first-child {
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      width: 28%;
+    }
+
+    /* ==========================================================================
+       4. SECTION LỜI GIẢI CHI TIẾT (MẶC ĐỊNH ẨN)
+       ========================================================================== */
+    .collapsible {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+
+    .collapsible.open {
+      grid-template-rows: 1fr;
+    }
+
+    .collapsible-inner {
+      overflow: hidden;
+    }
+
+    .solution-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .solution-card h2 {
+      color: #166534;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .method-box {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+    }
+
+    .method-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .method-box h3 {
+      color: #15803d;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       5. GỢI Ý SƯ PHẠM CHO GIÁO VIÊN
+       ========================================================================== */
+    .pedagogy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .pedagogy-guide {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #ffffff;
+      border-left: 3px solid var(--teal);
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* ==========================================================================
+       6. FOOTER BẮT BUỘC & MODAL ĐÓNG TAB
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 15px 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace-grid,
+      .info-grid,
+      .pedagogy-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        height: 430px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+      }
+      .canvas-stage {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. HEADER & THANH CÔNG CỤ -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>Bài 4.34 (Toán 11): Bóng của chiếc thang dưới ánh mặt trời</h1>
+          <div class="subtitle">SGK Kết nối tri thức với cuộc sống &bull; Chương IV, Bài 14: Phép chiếu song song</div>
+        </div>
+
+        <div class="header-toolbar">
+          <div class="segmented" role="group" aria-label="Chế độ hiển thị">
+            <button id="btnStyleReal" class="seg-btn active" type="button">☀️ Chân thực</button>
+            <button id="btnStyleBook" class="seg-btn" type="button">📐 Sách giáo khoa</button>
+          </div>
+          <button id="btnPlayPause" class="btn-hdr btn-play" type="button">▶ Play</button>
+          <button id="btnReset" class="btn-hdr" type="button">↺ Reset</button>
+          <button id="btnToggleSolution" class="btn-hdr btn-sol" type="button">📖 Lời giải (Ẩn/Hiện)</button>
+          <button id="btnFullscreen" class="btn-hdr" type="button">⛶ Toàn màn hình</button>
+          <button id="btnExit" class="btn-hdr btn-exit" type="button">✖ Thoát và đóng trình duyệt</button>
+        </div>
+      </div>
+
+      <div class="problem-banner">
+        <span class="tag-ex">Bài 4.34</span>
+        &ldquo;Trong hình bên, $AB$ và $CD$ là bóng của hai thanh chắn của một chiếc thang dưới ánh mặt trời. <strong>Hãy giải thích tại sao $AB$ song song với $CD$.</strong>&rdquo;
+      </div>
+    </header>
+
+    <!-- 2. KHU VỰC MÔ PHỎNG 3D & BẢNG ĐIỀU KHIỂN -->
+    <main class="workspace-grid">
+      <!-- KHUNG CANVAS 3D -->
+      <section class="card canvas-card" aria-label="Mô phỏng 3D Bài 4.34">
+        <div class="canvas-topbar">
+          <span class="canvas-title">Không gian 3D: Chiếc thang tựa tường $(\alpha)$ &amp; Bóng dưới ánh mặt trời</span>
+          <span class="hint-pill">🖱️ Kéo xoay 360° &bull; Cuộn phóng to/thu nhỏ</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="simCanvas"></canvas>
+          <div id="stageBadge" class="stage-badge ok">
+            ✔ Chiếu song song (Ánh nắng Mặt Trời): AB ∥ CD
+          </div>
+        </div>
+
+        <div class="canvas-bottombar">
+          <div class="btn-group">
+            <button id="btnViewSGK" class="btn active" type="button">Góc nhìn SGK</button>
+            <button id="btnViewWall" class="btn" type="button">Chính diện tường $(\alpha)$</button>
+            <button id="btnViewSide" class="btn" type="button">Nhìn nghiêng</button>
+            <button id="btnViewTop" class="btn" type="button">Nhìn từ trên</button>
+          </div>
+          <span style="font-size: 0.79rem; color: var(--text-muted);">
+            Tường $(\alpha): y = 0$ &bull; Sàn: $z = 0$
+          </span>
+        </div>
+      </section>
+
+      <!-- BẢNG ĐIỀU KHIỂN TƯƠNG TÁC -->
+      <aside class="card control-panel" aria-label="Bảng điều khiển thí nghiệm">
+        <h2 class="panel-title">Công cụ thí nghiệm tương tác</h2>
+
+        <div>
+          <div class="sub-label">Chế độ nguồn sáng</div>
+          <div class="light-mode-stack">
+            <button id="btnLightSun" class="btn-light active" type="button">☀️ Ánh nắng Mặt Trời (Chiếu song song)</button>
+            <button id="btnLightCoincide" class="btn-light" type="button">⚠ Đặc biệt: Tia nắng // mặt phẳng thang ($AB \equiv CD$)</button>
+            <button id="btnLightTorch" class="btn-light" type="button">🔦 So sánh: Đèn pin ở gần (Chiếu xuyên tâm)</button>
+          </div>
+        </div>
+
+        <div class="slider-stack">
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sliderPhi">Góc ngang tia nắng $\varphi$</label>
+              <span class="slider-val" id="valPhi">34°</span>
+            </div>
+            <input type="range" id="sliderPhi" min="-60" max="60" step="1" value="34" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sliderTheta">Độ cao Mặt Trời $\theta$</label>
+              <span class="slider-val" id="valTheta">28°</span>
+            </div>
+            <input type="range" id="sliderTheta" min="15" max="60" step="1" value="28" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sliderBeta">Độ nghiêng thang $\beta$</label>
+              <span class="slider-val" id="valBeta">72°</span>
+            </div>
+            <input type="range" id="sliderBeta" min="55" max="82" step="1" value="72" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <label for="sliderGamma">Góc xoay thang so với tường $\gamma$</label>
+              <span class="slider-val" id="valGamma">0°</span>
+            </div>
+            <input type="range" id="sliderGamma" min="-25" max="25" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="checkbox-list">
+          <label class="check-item">
+            <input type="checkbox" id="chkRays" />
+            <span>Hiện các tia chiếu $\Delta$ ($A_0A, B_0B, C_0C, D_0D$)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkPlanes" />
+            <span>Hiện 2 mặt phẳng chiếu song song $(P_1), (P_2)$</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkExtend" />
+            <span>Hiện thanh kéo dài kiểm tra song song</span>
+          </label>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 3. SECTION THÔNG SỐ THỜI GIAN THỰC & GIẢI THÍCH BIẾN -->
+    <section class="info-grid" aria-label="Thông số thời gian thực">
+      <div class="card section-card">
+        <h2 class="section-title">Bảng thông số đo trực tiếp trên tường $(\alpha)$</h2>
+        <table class="metrics-table">
+          <tbody>
+            <tr>
+              <th>Độ dài thanh chắn thật $A_0B_0 = C_0D_0$</th>
+              <td>0.90 m</td>
+            </tr>
+            <tr>
+              <th>Độ dài bóng trên tường $AB$ &amp; $CD$</th>
+              <td id="mShadowLen">AB = 0.90 m &bull; CD = 0.90 m</td>
+            </tr>
+            <tr>
+              <th>Tỉ số độ dài bóng $\dfrac{AB}{CD}$</th>
+              <td id="mShadowRatio" style="color: #0284c7;">1.000</td>
+            </tr>
+            <tr>
+              <th>Góc giữa hai đường thẳng bóng $\widehat{(AB, CD)}$</th>
+              <td id="mShadowAngle">0.00°</td>
+            </tr>
+            <tr>
+              <th>Khoảng cách giữa hai đường bóng $d(AB, CD)$</th>
+              <td id="mShadowDist">0.62 m</td>
+            </tr>
+            <tr>
+              <th>Kết luận trạng thái</th>
+              <td id="mVerdict"><span class="status-pill pill-ok">✔ $AB \parallel CD$</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card section-card">
+        <h2 class="section-title">Giải thích ký hiệu &amp; đại lượng</h2>
+        <table class="var-table">
+          <tbody>
+            <tr>
+              <td>$(\alpha)$</td>
+              <td>Mặt phẳng bức tường thẳng đứng ($y = 0,\, z \ge 0$).</td>
+            </tr>
+            <tr>
+              <td>$\Delta$</td>
+              <td>Phương chiếu song song của các tia nắng Mặt Trời.</td>
+            </tr>
+            <tr>
+              <td>$A_0B_0,\, C_0D_0$</td>
+              <td>Hai thanh chắn ngang (bậc 4 và bậc 3) của chiếc thang ($A_0B_0 \parallel C_0D_0$).</td>
+            </tr>
+            <tr>
+              <td>$AB,\, CD$</td>
+              <td>Bóng (hình chiếu) của $A_0B_0$ và $C_0D_0$ in trên bức tường $(\alpha)$.</td>
+            </tr>
+            <tr>
+              <td>$\varphi,\, \theta$</td>
+              <td>Góc ngang và góc độ cao của tia nắng Mặt Trời.</td>
+            </tr>
+            <tr>
+              <td>$\beta,\, \gamma$</td>
+              <td>Độ nghiêng của thang so với sàn và góc xoay thang so với tường.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. SECTION LỜI GIẢI CHI TIẾT (MẶC ĐỊNH ẨN) -->
+    <div id="solutionWrapper" class="collapsible" aria-hidden="true">
+      <div class="collapsible-inner">
+        <section class="solution-card">
+          <h2>📖 Lời giải chi tiết Bài 4.34 (SGK Toán 11 &ndash; Kết nối tri thức)</h2>
+
+          <div class="method-box">
+            <h3>Cách 1: Dùng tính chất phép chiếu song song (Chuẩn SGK)</h3>
+            <p>
+              Vì Mặt Trời ở rất xa Trái Đất nên các tia nắng chiếu xuống chiếc thang được coi là những đường thẳng song song nhau theo cùng một phương $\Delta$. Khi đó, bóng $AB$ và $CD$ in trên bức tường phẳng $(\alpha)$ chính là ảnh của hai thanh chắn $A_0B_0$ và $C_0D_0$ qua <strong>phép chiếu song song lên mặt phẳng $(\alpha)$ theo phương $\Delta$</strong>.
+            </p>
+            <p style="margin-top: 6px;">
+              Trên chiếc thang, hai thanh chắn ngang song song với nhau ($A_0B_0 \parallel C_0D_0$) và mặt phẳng chứa chiếc thang không song song với phương tia nắng $\Delta$ nên hình chiếu của chúng không trùng nhau. Theo tính chất của phép chiếu song song (biến hai đường thẳng song song thành hai đường thẳng song song hoặc trùng nhau), ta suy ra:
+              $$AB \parallel CD.$$
+            </p>
+          </div>
+
+          <div class="method-box">
+            <h3>Cách 2: Chứng minh qua giao tuyến của hai mặt phẳng song song (Hiểu sâu bản chất)</h3>
+            <p>
+              Gọi $(P_1)$ là mặt phẳng tạo bởi thanh chắn $A_0B_0$ và tia nắng $A_0A$ (chứa bóng $AB$); gọi $(P_2)$ là mặt phẳng tạo bởi thanh chắn $C_0D_0$ và tia nắng $C_0C$ (chứa bóng $CD$).
+            </p>
+            <p style="margin-top: 6px;">
+              Ta có hai cặp đường thẳng cắt nhau tương ứng song song: $A_0B_0 \parallel C_0D_0$ và $A_0A \parallel C_0C$ (cùng song song phương nắng $\Delta$). Do đó $(P_1) \parallel (P_2)$. Khi hai mặt phẳng song song $(P_1)$ và $(P_2)$ cùng cắt mặt phẳng bức tường $(\alpha)$ theo hai giao tuyến phân biệt là $AB$ và $CD$, ta suy ra:
+              $$AB \parallel CD.$$
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 5. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="card section-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2 class="section-title">Gợi ý sư phạm &amp; 4 câu hỏi tương tác trên lớp</h2>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">1. Tại sao trong thực tế ánh sáng Mặt Trời lại tạo ra phép chiếu song song, còn ánh sáng từ đèn pin để gần thì không?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Bấm nút <strong>🔦 So sánh: Đèn pin ở gần (Chiếu xuyên tâm)</strong> và bật <em>Hiện thanh kéo dài kiểm tra song song</em>. Học sinh thấy các tia sáng tỏa ra từ một điểm gần khiến bóng $AB$ và $CD$ bị lệch góc ($\widehat{(AB, CD)} > 0^\circ$) và kéo dài cắt nhau!
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">2. Nếu Mặt Trời di chuyển từ sáng sang chiều (thay đổi $\varphi, \theta$), độ dài và vị trí bóng $AB, CD$ thay đổi, vậy tính song song $AB \parallel CD$ và tỉ số $\frac{AB}{CD}$ có thay đổi không?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Chọn chế độ <em>Ánh nắng Mặt Trời</em>, bấm <strong>▶ Play</strong> và thử kéo góc xoay thang $\gamma \neq 0^\circ$. Cho học sinh quan sát bảng số liệu: vị trí bóng chạy khắp tường nhưng $\widehat{(AB, CD)} = 0.00^\circ$ và $\frac{AB}{CD} = 1.000$ luôn bất biến.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">3. Có bao giờ bóng $AB$ và $CD$ không song song mà trùng nhau (cùng nằm trên một đường thẳng) không?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Bấm nút <strong>⚠ Đặc biệt: Tia nắng // mặt phẳng thang ($AB \equiv CD$)</strong>. Khi phương chiếu $\Delta$ song song với mặt phẳng chứa chiếc thang, cả 2 mặt phẳng chiếu $(P_1)$ và $(P_2)$ trùng khít nhau nên $AB$ và $CD$ cùng nằm trên một đường thẳng duy nhất!
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">4. Điều gì xảy ra nếu một thanh chắn có bóng rơi trên tường còn thanh chắn kia có bóng rơi xuống mặt sàn? Khi đó hai đoạn bóng còn song song nữa không?</div>
+          <div class="pedagogy-guide">
+            <strong>Gợi ý trả lời:</strong> Khi đó hai đoạn bóng nằm trên <em>hai mặt phẳng khác nhau</em> (tường và sàn vuông góc nhau) chứ không cùng thuộc một mặt phẳng chiếu $(\alpha)$. Giáo viên có thể kéo tăng độ cao Mặt Trời $\theta$ lên $60^\circ$ để thấy bóng chân thang bẻ góc tại chân tường $(y=0, z=0)$ và trải xuống sàn nhà.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER BẮT BUỘC -->
+    <footer class="app-footer">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </footer>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN ĐÓNG TAB (KHÔNG DÙNG ALERT/CONFIRM) -->
+  <div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Đóng tab trình duyệt</h3>
+      <p>
+        Trình duyệt đã chặn lệnh tự đóng tab vì lý do bảo mật.<br />
+        Thầy/Cô vui lòng nhấn <span class="kbd">Ctrl</span> + <span class="kbd">W</span> (hoặc <span class="kbd">⌘</span> + <span class="kbd">W</span> trên macOS) hoặc bấm dấu <strong>✕</strong> trên thanh tab.
+      </p>
+      <button id="btnCloseModal" class="btn active" type="button" style="padding: 8px 20px;">Đã hiểu</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TRẠNG THÁI ỨNG DỤNG & THÔNG SỐ HÌNH HỌC 3D
+       Hệ trục 3D (đơn vị: mét):
+       - x: ngang dọc theo tường (trái → phải)
+       - y: vuông góc tường, hướng ra phía trước phòng (tường α là y = 0, y >= 0)
+       - z: thẳng đứng hướng lên (sàn nhà là z = 0, z >= 0)
+       ========================================================================== */
+    const LADDER_L = 4.4;   // Chiều dài thang (m)
+    const LADDER_W = 0.90;  // Chiều rộng thang (m)
+
+    const state = {
+      style: 'realistic',   // 'realistic' | 'textbook'
+      lightMode: 'sun',     // 'sun' | 'coincide' | 'torch'
+      phiDeg: 34,           // Góc ngang tia nắng (-60 .. 60)
+      thetaDeg: 28,         // Độ cao Mặt Trời (15 .. 60)
+      betaDeg: 72,          // Độ nghiêng thang (55 .. 82)
+      gammaDeg: 0,          // Góc xoay thang so với tường (-25 .. 25)
+      showRays: false,
+      showPlanes: false,
+      showExtend: false,
+      isPlaying: false,
+      playTime: 0,
+      solutionOpen: false
+    };
+
+    // Camera 3D tự viết (Orbit Camera)
+    const cam = {
+      yaw: -0.44,           // Góc nhìn giống hình SGK (hơi lệch sang phải nhìn vào tường)
+      pitch: 0.16,
+      dist: 9.8,
+      fov: 640,
+      targetX: 0.35,
+      targetY: 0.55,
+      targetZ: 2.05,
+      dragging: false,
+      lx: 0,
+      ly: 0
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('canvasStage');
+
+    /* ==========================================================================
+       TOÁN HỌC 3D: PHÉP CHIẾU CAMERA, CHIẾC THANG & BÓNG ĐỔ LÊN TƯỜNG + SÀN
+       ========================================================================== */
+    function projectCam(pt, w, h) {
+      const dx = pt.x - cam.targetX;
+      const dy = pt.y - cam.targetY;
+      const dz = pt.z - cam.targetZ;
+
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+
+      // Xoay quanh trục Z (yaw)
+      const x1 = dx * cy - dy * sy;
+      const y1 = dx * sy + dy * cy;
+      const z1 = dz;
+
+      // Xoay nâng/hạ (pitch) — camera nhìn từ phía +y về phía -y
+      const x2 = x1;
+      const y2 = -y1 * sp + z1 * cp;
+      const z2 = y1 * cp + z1 * sp; // càng dương càng gần camera
+
+      const depth = cam.dist - z2;
+      const scale = cam.fov / Math.max(1.8, depth);
+      return {
+        sx: w * 0.5 + x2 * scale,
+        sy: h * 0.52 - y2 * scale,
+        depth,
+        scale
+      };
+    }
+
+    // Tạo tọa độ điểm trên thang theo tọa độ cục bộ (u ∈ [-w/2, w/2], s ∈ [0, L])
+    function ladderPoint(u, s) {
+      const beta = (state.betaDeg * Math.PI) / 180;
+      const gamma = (state.gammaDeg * Math.PI) / 180;
+      const cosB = Math.cos(beta), sinB = Math.sin(beta);
+      const cosG = Math.cos(gamma), sinG = Math.sin(gamma);
+
+      // Khi gamma = 0: đỉnh thang chạm tường y = 0 (hoặc rất sát), chân thang ở y = L cos β
+      const yLocal = (LADDER_L - s) * cosB;
+      const z = s * sinB;
+      // Xoay quanh trục thẳng đứng đi qua đỉnh thang (-0.75, 0, z)
+      const pivotX = -0.75;
+      // Đảm bảo thang không xuyên vào tường y < 0 khi gamma != 0
+      const safetyY = Math.abs(Math.sin(gamma)) * (LADDER_W * 0.5) + 0.04;
+      const x = pivotX + u * cosG + yLocal * sinG;
+      const y = safetyY - u * sinG + yLocal * cosG;
+      return { x, y, z };
+    }
+
+    // Vectơ hướng tia sáng (từ nguồn sáng đi vào tường y=0 và xuống sàn z=0 => dy < 0, dz < 0)
+    function getRayDir(pt) {
+      if (state.lightMode === 'torch') {
+        // Đèn pin đặt ở gần phía trước-trái chiếc thang
+        const S = { x: -2.1, y: 2.9, z: 3.1 };
+        const dx = pt.x - S.x;
+        const dy = pt.y - S.y;
+        const dz = pt.z - S.z;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        return { x: dx / len, y: dy / len, z: dz / len, source: S };
+      }
+
+      if (state.lightMode === 'coincide') {
+        // Phương chiếu song song mặt phẳng khung thang (đi dọc theo thanh dọc xuống tường/sàn)
+        const pTop = ladderPoint(0, LADDER_L);
+        const pBot = ladderPoint(0, 0);
+        // Thêm chút thành phần ngang dọc thanh chắn để vẫn cắt tường y = 0
+        const vx = (pBot.x - pTop.x) * 0.3 + 0.75;
+        const vy = -Math.abs(pTop.y - pBot.y) - 0.85;
+        const vz = (pBot.z - pTop.z) * 0.3 - 0.15;
+        // Thực chất để chiếu 2 thanh chắn trùng nhau, tia sáng phải nằm trong mặt phẳng thang!
+        // Vectơ dọc thang hướng lên tường: T = pTop - pBot (có Ty < 0, Tz > 0)
+        // Vectơ ngang thanh chắn: U = ladderPoint(1, 0) - ladderPoint(0, 0)
+        // Chọn d = 0.65 * T + 0.85 * U sao cho dy < 0
+        const Tx = pTop.x - pBot.x, Ty = pTop.y - pBot.y, Tz = pTop.z - pBot.z;
+        const pU1 = ladderPoint(1, 0), pU0 = ladderPoint(0, 0);
+        const Ux = pU1.x - pU0.x, Uy = pU1.y - pU0.y, Uz = pU1.z - pU0.z;
+        const dx = 0.25 * Tx + 0.85 * Ux;
+        const dy = 0.25 * Ty + 0.85 * Uy;
+        const dz = 0.25 * Tz + 0.85 * Uz;
+        const len = Math.hypot(dx, dy, dz) || 1;
+        return { x: dx / len, y: dy / len, z: dz / len, source: null };
+      }
+
+      // Chế độ mặc định: Ánh nắng Mặt Trời (Chiếu song song)
+      const phi = (state.phiDeg * Math.PI) / 180;
+      const th = (state.thetaDeg * Math.PI) / 180;
+      return {
+        x: Math.cos(th) * Math.sin(phi),
+        y: -Math.cos(th) * Math.cos(phi),
+        z: -Math.sin(th),
+        source: null
+      };
+    }
+
+    // Chiếu 1 điểm P lên tường (y = 0) hoặc sàn (z = 0) tùy mặt nào bị chạm trước
+    function castShadowPoint(pt) {
+      const d = getRayDir(pt);
+      const tw = d.y < -1e-5 ? -pt.y / d.y : Infinity;
+      const tf = d.z < -1e-5 ? -pt.z / d.z : Infinity;
+
+      if (tw <= tf && isFinite(tw)) {
+        return {
+          x: pt.x + tw * d.x,
+          y: 0,
+          z: Math.max(0, pt.z + tw * d.z),
+          surface: 'wall'
+        };
+      }
+      if (isFinite(tf)) {
+        return {
+          x: pt.x + tf * d.x,
+          y: Math.max(0, pt.y + tf * d.y),
+          z: 0,
+          surface: 'floor'
+        };
+      }
+      return { x: pt.x, y: 0, z: pt.z, surface: 'wall' };
+    }
+
+    // Chiếu riêng lên mặt phẳng tường (α): y = 0 (dùng cho tính toán hình học AB, CD trên tường)
+    function castToWallPlane(pt) {
+      const d = getRayDir(pt);
+      const tw = Math.abs(d.y) > 1e-5 ? -pt.y / d.y : 0;
+      return {
+        x: pt.x + tw * d.x,
+        y: 0,
+        z: pt.z + tw * d.z
+      };
+    }
+
+    // Vẽ bóng của một đoạn thẳng 3D P1-P2 (tự động bẻ góc chính xác tại chân tường y=0, z=0!)
+    function drawShadowSegment(p1, p2, w, h, color, lineWidth) {
+      const s1 = castShadowPoint(p1);
+      const s2 = castShadowPoint(p2);
+
+      if (s1.surface === s2.surface) {
+        drawSeg3D(s1, s2, w, h, color, lineWidth);
+      } else {
+        // Tìm điểm chia t ∈ [0, 1] bằng nhị phân để tìm đúng giao điểm tại chân tường (y=0, z=0)
+        let lo = 0, hi = 1;
+        for (let iter = 0; iter < 14; iter++) {
+          const mid = (lo + hi) * 0.5;
+          const pm = {
+            x: p1.x + (p2.x - p1.x) * mid,
+            y: p1.y + (p2.y - p1.y) * mid,
+            z: p1.z + (p2.z - p1.z) * mid
+          };
+          const sm = castShadowPoint(pm);
+          if (sm.surface === s1.surface) lo = mid;
+          else hi = mid;
+        }
+        const tMid = (lo + hi) * 0.5;
+        const pCrease = {
+          x: p1.x + (p2.x - p1.x) * tMid,
+          y: p1.y + (p2.y - p1.y) * tMid,
+          z: p1.z + (p2.z - p1.z) * tMid
+        };
+        const sCrease = castShadowPoint(pCrease);
+        sCrease.y = 0; sCrease.z = 0;
+        drawSeg3D(s1, sCrease, w, h, color, lineWidth);
+        drawSeg3D(sCrease, s2, w, h, color, lineWidth);
+      }
+    }
+
+    /* ==========================================================================
+       TIỆN ÍCH VẼ 3D TRÊN CANVAS
+       ========================================================================== */
+    function drawSeg3D(p1, p2, w, h, color, lw = 2, dashed = false) {
+      const a = projectCam(p1, w, h);
+      const b = projectCam(p2, w, h);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawArrow3D(p1, p2, w, h, color, lw = 2, head = 8, mid = false) {
+      const a = projectCam(p1, w, h);
+      const b = projectCam(p2, w, h);
+      const tx = mid ? a.sx + (b.sx - a.sx) * 0.55 : b.sx;
+      const ty = mid ? a.sy + (b.sy - a.sy) * 0.55 : b.sy;
+      const ang = Math.atan2(b.sy - a.sy, b.sx - a.sx);
+      ctx.save();
+      ctx.fillStyle = color;
+      if (!mid) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(a.sx, a.sy);
+        ctx.lineTo(b.sx, b.sy);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - head * Math.cos(ang - 0.42), ty - head * Math.sin(ang - 0.42));
+      ctx.lineTo(tx - head * Math.cos(ang + 0.42), ty - head * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPoly3D(pts, w, h, fill, stroke = null, lw = 1.2) {
+      const p2 = pts.map((p) => projectCam(p, w, h));
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p2[0].sx, p2[0].sy);
+      for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].sx, p2[i].sy);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawDot3D(pt, w, h, r, color) {
+      const p = projectCam(pt, w, h);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabel3D(pt, text, w, h, ox = 8, oy = -8, color = '#0284c7', italic = true) {
+      const p = projectCam(pt, w, h);
+      ctx.save();
+      ctx.font = italic ? 'italic bold 16px Georgia, serif' : 'bold 13px "Segoe UI", sans-serif';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 3.5;
+      ctx.strokeText(text, p.sx + ox, p.sy + oy);
+      ctx.fillStyle = color;
+      ctx.fillText(text, p.sx + ox, p.sy + oy);
+      ctx.restore();
+    }
+
+    // Vẽ thanh gỗ 3D (hình hộp nhỏ dọc đoạn p1-p2) ở chế độ Chân thực
+    function drawWoodBeam(p1, p2, w, h, radius, colorMain, colorDark) {
+      const a = projectCam(p1, w, h);
+      const b = projectCam(p2, w, h);
+      const pxW = Math.max(4, radius * a.scale);
+      ctx.save();
+      // Viền tối tạo khối 3D
+      ctx.strokeStyle = colorDark;
+      ctx.lineWidth = pxW + 2.4;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+
+      // Thân gỗ vàng nâu
+      ctx.strokeStyle = colorMain;
+      ctx.lineWidth = pxW;
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+
+      // Ánh sáng highlight cạnh gỗ
+      ctx.strokeStyle = 'rgba(254, 243, 199, 0.45)';
+      ctx.lineWidth = Math.max(1.2, pxW * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(a.sx - pxW * 0.2, a.sy - pxW * 0.2);
+      ctx.lineTo(b.sx - pxW * 0.2, b.sy - pxW * 0.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       RENDER TOÀN BỘ KHUNG CẢNH 3D
+       ========================================================================== */
+    function renderScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const isReal = state.style === 'realistic';
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. NỀN PHÒNG / NỀN TRẮNG SGK
+      if (isReal) {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#fffbeb');
+        bg.addColorStop(0.6, '#fefce8');
+        bg.addColorStop(1, '#e2e8f0');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. BỨC TƯỜNG PHẲNG (α): y = 0, x ∈ [-3.2, 4.2], z ∈ [0, 4.9]
+      const wallPts = [
+        { x: -3.2, y: 0, z: 0 },
+        { x: 4.2, y: 0, z: 0 },
+        { x: 4.2, y: 0, z: 4.9 },
+        { x: -3.2, y: 0, z: 4.9 }
+      ];
+      // Sàn nhà: z = 0, x ∈ [-3.2, 4.2], y ∈ [0, 3.6]
+      const floorPts = [
+        { x: -3.2, y: 0, z: 0 },
+        { x: 4.2, y: 0, z: 0 },
+        { x: 4.2, y: 3.6, z: 0 },
+        { x: -3.2, y: 3.6, z: 0 }
+      ];
+
+      if (isReal) {
+        drawPoly3D(wallPts, w, h, '#fffdf7', '#cbd5e1', 1.4);
+        drawPoly3D(floorPts, w, h, '#f1f5f9', '#cbd5e1', 1.2);
+        // Đường chân tường (y=0, z=0)
+        drawSeg3D({ x: -3.2, y: 0, z: 0 }, { x: 4.2, y: 0, z: 0 }, w, h, '#94a3b8', 1.8);
+      } else {
+        drawPoly3D(wallPts, w, h, 'rgba(248, 250, 252, 0.96)', '#334155', 1.6);
+        drawPoly3D(floorPts, w, h, 'rgba(241, 245, 249, 0.6)', '#94a3b8', 1.2);
+        // Lưới mảnh trên tường (α)
+        for (let gx = -3; gx <= 4; gx += 1) {
+          drawSeg3D({ x: gx, y: 0, z: 0 }, { x: gx, y: 0, z: 4.9 }, w, h, '#e2e8f0', 1);
+        }
+        for (let gz = 1; gz <= 4; gz += 1) {
+          drawSeg3D({ x: -3.2, y: 0, z: gz }, { x: 4.2, y: 0, z: gz }, w, h, '#e2e8f0', 1);
+        }
+      }
+
+      drawLabel3D({ x: 3.55, y: 0, z: 4.45 }, '(α)', w, h, 0, 0, '#0284c7', false);
+
+      // 3. TÍNH TỌA ĐỘ CHIẾC THANG (2 THANH DỌC + 6 BẬC THANG)
+      const halfW = LADDER_W * 0.5;
+      const railL0 = ladderPoint(-halfW, 0), railL1 = ladderPoint(-halfW, LADDER_L);
+      const railR0 = ladderPoint(halfW, 0),  railR1 = ladderPoint(halfW, LADDER_L);
+
+      const rungs = [];
+      for (let i = 1; i <= 6; i++) {
+        const s = (i / 6.7) * LADDER_L;
+        rungs.push({
+          idx: i,
+          pL: ladderPoint(-halfW, s),
+          pR: ladderPoint(halfW, s)
+        });
+      }
+
+      // Hai thanh chắn được khảo sát: bậc 4 (A0B0) và bậc 3 (C0D0) tính từ dưới lên
+      const A0 = rungs[3].pL, B0 = rungs[3].pR;
+      const C0 = rungs[2].pL, D0 = rungs[2].pR;
+
+      const A = castToWallPlane(A0), B = castToWallPlane(B0);
+      const C = castToWallPlane(C0), D = castToWallPlane(D0);
+
+      // 4. VẼ BÓNG TOÀN BỘ CHIẾC THANG LÊN TƯỜNG & SÀN (BẺ GÓC TẠI CHÂN TƯỜNG)
+      const shadowCol = isReal ? 'rgba(100, 116, 139, 0.26)' : 'rgba(148, 163, 184, 0.45)';
+      const shadowW = isReal ? 11 : 4;
+      drawShadowSegment(railL0, railL1, w, h, shadowCol, shadowW);
+      drawShadowSegment(railR0, railR1, w, h, shadowCol, shadowW);
+      rungs.forEach((r) => {
+        drawShadowSegment(r.pL, r.pR, w, h, shadowCol, isReal ? 8 : 3);
+      });
+
+      // 5. THANH KÉO DÀI KIỂM TRA SONG SONG TRÊN TƯỜNG (NẾU BẬT)
+      if (state.showExtend) {
+        const extendOnWall = (P, Q, col) => {
+          const dx = Q.x - P.x, dz = Q.z - P.z;
+          const len = Math.hypot(dx, dz) || 1;
+          const ux = dx / len, uz = dz / len;
+          const E1 = { x: P.x - ux * 2.4, y: 0, z: P.z - uz * 2.4 };
+          const E2 = { x: Q.x + ux * 2.4, y: 0, z: Q.z + uz * 2.4 };
+          drawSeg3D(E1, E2, w, h, col, 1.8, true);
+        };
+        extendOnWall(A, B, '#0284c7');
+        extendOnWall(C, D, '#ea580c');
+      }
+
+      // 6. HAI MẶT PHẲNG CHIẾU SONG SONG (P1), (P2) (NẾU BẬT)
+      if (state.showPlanes) {
+        drawPoly3D([A0, B0, B, A], w, h, 'rgba(2, 132, 199, 0.22)', 'rgba(2, 132, 199, 0.7)', 1.3);
+        drawPoly3D([C0, D0, D, C], w, h, 'rgba(234, 88, 12, 0.22)', 'rgba(234, 88, 12, 0.7)', 1.3);
+        drawLabel3D({ x: (A0.x + A.x) * 0.5, y: A0.y * 0.5, z: (A0.z + A.z) * 0.5 }, '(P₁)', w, h, -18, -6, '#0369a1', false);
+        drawLabel3D({ x: (C0.x + C.x) * 0.5, y: C0.y * 0.5, z: (C0.z + C.z) * 0.5 }, '(P₂)', w, h, -18, 12, '#c2410c', false);
+      }
+
+      // 7. TÔ ĐẬM BÓNG AB VÀ CD TRÊN TƯỜNG (GIỐNG HÌNH SGK)
+      drawSeg3D(A, B, w, h, '#0f172a', 3.0);
+      drawSeg3D(C, D, w, h, '#0f172a', 3.0);
+      drawDot3D(A, w, h, 4.8, '#0f172a');
+      drawDot3D(B, w, h, 4.8, '#0f172a');
+      drawDot3D(C, w, h, 4.8, '#0f172a');
+      drawDot3D(D, w, h, 4.8, '#0f172a');
+
+      drawLabel3D(A, 'A', w, h, -12, -10, '#0284c7');
+      drawLabel3D(B, 'B', w, h, 6, -10, '#0284c7');
+      drawLabel3D(C, 'C', w, h, -12, -10, '#0284c7');
+      drawLabel3D(D, 'D', w, h, 6, -10, '#0284c7');
+
+      // 8. CÁC TIA CHIẾU Δ (NẾU BẬT HOẶC Ở CHẾ ĐỘ SÁCH GIÁO KHOA)
+      if (state.showRays || !isReal) {
+        const rayCol = state.lightMode === 'torch' ? '#dc2626' : '#f59e0b';
+        [[A0, A], [B0, B], [C0, C], [D0, D]].forEach(([P0, P]) => {
+          drawSeg3D(P0, P, w, h, rayCol, 1.6, true);
+          drawArrow3D(P0, P, w, h, rayCol, 1.6, 8, true);
+        });
+      }
+
+      // 9. VẼ CHIẾC THANG (GỖ 3D Ở CHẾ ĐỘ CHÂN THỰC / NÉT HÌNH HỌC Ở CHẾ ĐỘ SGK)
+      if (isReal) {
+        rungs.forEach((r) => {
+          drawWoodBeam(r.pL, r.pR, w, h, 0.052, '#d9a05b', '#78350f');
+        });
+        drawWoodBeam(railL0, railL1, w, h, 0.072, '#c88a42', '#78350f');
+        drawWoodBeam(railR0, railR1, w, h, 0.072, '#c88a42', '#78350f');
+      } else {
+        drawSeg3D(railL0, railL1, w, h, '#334155', 2.4);
+        drawSeg3D(railR0, railR1, w, h, '#334155', 2.4);
+        rungs.forEach((r) => {
+          const isHighlight = r.idx === 3 || r.idx === 4;
+          drawSeg3D(r.pL, r.pR, w, h, isHighlight ? '#1d4ed8' : '#64748b', isHighlight ? 3.2 : 1.8);
+        });
+        drawDot3D(A0, w, h, 4.5, '#1d4ed8');
+        drawDot3D(B0, w, h, 4.5, '#1d4ed8');
+        drawDot3D(C0, w, h, 4.5, '#1d4ed8');
+        drawDot3D(D0, w, h, 4.5, '#1d4ed8');
+        drawLabel3D(A0, 'A₀', w, h, -22, -6, '#1e3a8a');
+        drawLabel3D(B0, 'B₀', w, h, 6, -6, '#1e3a8a');
+        drawLabel3D(C0, 'C₀', w, h, -22, -6, '#1e3a8a');
+        drawLabel3D(D0, 'D₀', w, h, 6, -6, '#1e3a8a');
+      }
+
+      // 10. BIỂU TƯỢNG NGUỒN SÁNG (MẶT TRỜI + PHƯƠNG Δ HOẶC ĐÈN PIN ĐIỂM S)
+      if (state.lightMode === 'torch') {
+        const S = { x: -2.1, y: 2.9, z: 3.1 };
+        const pS = projectCam(S, w, h);
+        // Vẽ tia tỏa từ S tới A0, B0, C0, D0
+        [A0, B0, C0, D0].forEach((pt) => {
+          drawSeg3D(S, pt, w, h, 'rgba(220, 38, 38, 0.45)', 1.3, true);
+        });
+        ctx.save();
+        const g = ctx.createRadialGradient(pS.sx, pS.sy, 3, pS.sx, pS.sy, 24);
+        g.addColorStop(0, '#fef08a');
+        g.addColorStop(0.5, 'rgba(239, 68, 68, 0.5)');
+        g.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(pS.sx, pS.sy, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath(); ctx.arc(pS.sx, pS.sy, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawLabel3D(S, 'Đèn pin S', w, h, 10, -8, '#dc2626', false);
+      } else {
+        // Mặt Trời & mũi tên phương chiếu Δ ở góc trên-trái
+        const d = getRayDir(A0);
+        const sunPos = { x: -2.3 - d.x * 1.4, y: 1.5 - d.y * 1.4, z: 3.8 - d.z * 1.0 };
+        const sunEnd = { x: sunPos.x + d.x * 1.2, y: sunPos.y + d.y * 1.2, z: sunPos.z + d.z * 1.2 };
+        drawArrow3D(sunPos, sunEnd, w, h, '#d97706', 2.4, 9, false);
+        drawLabel3D(sunEnd, 'Δ', w, h, 6, 4, '#b45309', false);
+
+        const pSun = projectCam(sunPos, w, h);
+        ctx.save();
+        const sg = ctx.createRadialGradient(pSun.sx, pSun.sy, 4, pSun.sx, pSun.sy, 28);
+        sg.addColorStop(0, '#fef08a');
+        sg.addColorStop(0.5, 'rgba(251, 191, 36, 0.45)');
+        sg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(pSun.sx, pSun.sy, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(pSun.sx, pSun.sy, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 11. CẬP NHẬT BẢNG THÔNG SỐ THỜI GIAN THỰC
+      updateMetrics(A, B, C, D);
+    }
+
+    /* ==========================================================================
+       CẬP NHẬT BẢNG THÔNG SỐ THỜI GIAN THỰC
+       ========================================================================== */
+    function updateMetrics(A, B, C, D) {
+      const ab = Math.hypot(B.x - A.x, B.z - A.z);
+      const cd = Math.hypot(D.x - C.x, D.z - C.z);
+      const ratio = cd > 1e-4 ? ab / cd : 1;
+
+      const v1x = B.x - A.x, v1z = B.z - A.z;
+      const v2x = D.x - C.x, v2z = D.z - C.z;
+      const l1 = Math.hypot(v1x, v1z) || 1;
+      const l2 = Math.hypot(v2x, v2z) || 1;
+      const cos = Math.max(-1, Math.min(1, Math.abs(v1x * v2x + v1z * v2z) / (l1 * l2)));
+      const angDeg = (Math.acos(cos) * 180) / Math.PI;
+
+      // Khoảng cách từ C đến đường thẳng AB trên mặt phẳng tường Oxz
+      const distLine = Math.abs((C.x - A.x) * v1z - (C.z - A.z) * v1x) / l1;
+
+      document.getElementById('mShadowLen').textContent = `AB = ${ab.toFixed(2)} m • CD = ${cd.toFixed(2)} m`;
+      document.getElementById('mShadowRatio').textContent = ratio.toFixed(3);
+      document.getElementById('mShadowAngle').textContent = `${angDeg.toFixed(2)}°`;
+      document.getElementById('mShadowDist').textContent = angDeg > 0.2 ? 'Không song song (cắt nhau)' : `${distLine.toFixed(2)} m`;
+
+      const verdictEl = document.getElementById('mVerdict');
+      const badgeEl = document.getElementById('stageBadge');
+
+      if (angDeg > 0.2) {
+        verdictEl.innerHTML = '<span class="status-pill pill-err">✖ AB cắt CD (không phải chiếu song song)</span>';
+        badgeEl.className = 'stage-badge err';
+        badgeEl.textContent = `✖ Đèn pin gần (Chiếu xuyên tâm): AB cắt CD (lệch ${angDeg.toFixed(2)}°)`;
+      } else if (distLine < 0.03) {
+        verdictEl.innerHTML = '<span class="status-pill pill-warn">⚠ AB ≡ CD (trùng nhau)</span>';
+        badgeEl.className = 'stage-badge warn';
+        badgeEl.textContent = '⚠ Tia nắng // mặt phẳng thang: AB ≡ CD (Trùng lên 1 đường thẳng!)';
+      } else {
+        verdictEl.innerHTML = '<span class="status-pill pill-ok">✔ AB ∥ CD</span>';
+        badgeEl.className = 'stage-badge ok';
+        badgeEl.textContent = '✔ Chiếu song song (Ánh nắng Mặt Trời): AB ∥ CD';
+      }
+    }
+
+    /* ==========================================================================
+       RESIZE CANVAS SẮC NÉT 4K/RETINA
+       ========================================================================== */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = stage.getBoundingClientRect();
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(260, Math.floor(rect.height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderScene();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(stage);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    /* ==========================================================================
+       XOAY CAMERA 360° & PHÓNG TO/THU NHỎ
+       ========================================================================== */
+    function startOrbit(x, y) { cam.dragging = true; cam.lx = x; cam.ly = y; canvas.classList.add('dragging'); }
+    function moveOrbit(x, y) {
+      if (!cam.dragging) return;
+      cam.yaw -= (x - cam.lx) * 0.008;
+      cam.pitch = Math.max(-0.15, Math.min(1.45, cam.pitch + (y - cam.ly) * 0.008));
+      cam.lx = x; cam.ly = y;
+      renderScene();
+    }
+    function endOrbit() { cam.dragging = false; canvas.classList.remove('dragging'); }
+
+    canvas.addEventListener('mousedown', (e) => startOrbit(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveOrbit(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endOrbit);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startOrbit(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && cam.dragging) { moveOrbit(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+    }, { passive: false });
+    window.addEventListener('touchend', endOrbit);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam.dist = Math.max(5.5, Math.min(18.0, cam.dist + e.deltaY * 0.009));
+      renderScene();
+    }, { passive: false });
+
+    /* ==========================================================================
+       VÒNG LẶP HOẠT ẢNH (PLAY / PAUSE)
+       ========================================================================== */
+    let lastTs = 0;
+    function animLoop(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      if (state.isPlaying) {
+        state.playTime += dt * 0.85;
+        state.phiDeg = Math.round(Math.sin(state.playTime) * 52);
+        state.thetaDeg = Math.round(34 + Math.cos(state.playTime * 0.7) * 16);
+        syncSliders();
+        renderScene();
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    /* ==========================================================================
+       ĐỒNG BỘ GIAO DIỆN & GẮN SỰ KIỆN
+       ========================================================================== */
+    function syncSliders() {
+      document.getElementById('sliderPhi').value = state.phiDeg;
+      document.getElementById('sliderTheta').value = state.thetaDeg;
+      document.getElementById('sliderBeta').value = state.betaDeg;
+      document.getElementById('sliderGamma').value = state.gammaDeg;
+
+      document.getElementById('valPhi').textContent = `${state.phiDeg}°`;
+      document.getElementById('valTheta').textContent = `${state.thetaDeg}°`;
+      document.getElementById('valBeta').textContent = `${state.betaDeg}°`;
+      document.getElementById('valGamma').textContent = `${state.gammaDeg}°`;
+    }
+
+    function setLightMode(m) {
+      state.lightMode = m;
+      document.getElementById('btnLightSun').className = 'btn-light' + (m === 'sun' ? ' active' : '');
+      document.getElementById('btnLightCoincide').className = 'btn-light' + (m === 'coincide' ? ' active warn-active' : '');
+      document.getElementById('btnLightTorch').className = 'btn-light' + (m === 'torch' ? ' active err-active' : '');
+
+      if (m === 'torch') {
+        state.isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Play';
+        document.getElementById('btnPlayPause').classList.remove('playing');
+        state.gammaDeg = 20;
+        state.showExtend = true;
+        document.getElementById('chkExtend').checked = true;
+      } else if (m === 'coincide') {
+        state.isPlaying = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Play';
+        document.getElementById('btnPlayPause').classList.remove('playing');
+      } else {
+        state.gammaDeg = 0;
+      }
+      syncSliders();
+      renderScene();
+    }
+
+    document.getElementById('btnLightSun').addEventListener('click', () => setLightMode('sun'));
+    document.getElementById('btnLightCoincide').addEventListener('click', () => setLightMode('coincide'));
+    document.getElementById('btnLightTorch').addEventListener('click', () => setLightMode('torch'));
+
+    // Chuyển chế độ Chân thực <-> Sách giáo khoa
+    const btnStyleReal = document.getElementById('btnStyleReal');
+    const btnStyleBook = document.getElementById('btnStyleBook');
+    btnStyleReal.addEventListener('click', () => {
+      state.style = 'realistic';
+      btnStyleReal.classList.add('active');
+      btnStyleBook.classList.remove('active');
+      renderScene();
+    });
+    btnStyleBook.addEventListener('click', () => {
+      state.style = 'textbook';
+      btnStyleBook.classList.add('active');
+      btnStyleReal.classList.remove('active');
+      renderScene();
+    });
+
+    // Play / Pause & Reset
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    btnPlayPause.addEventListener('click', () => {
+      if (state.lightMode !== 'sun') setLightMode('sun');
+      state.isPlaying = !state.isPlaying;
+      btnPlayPause.textContent = state.isPlaying ? '⏸ Pause' : '▶ Play';
+      btnPlayPause.classList.toggle('playing', state.isPlaying);
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.isPlaying = false;
+      btnPlayPause.textContent = '▶ Play';
+      btnPlayPause.classList.remove('playing');
+      state.phiDeg = 34;
+      state.thetaDeg = 28;
+      state.betaDeg = 72;
+      state.gammaDeg = 0;
+      state.showRays = false;
+      state.showPlanes = false;
+      state.showExtend = false;
+      document.getElementById('chkRays').checked = false;
+      document.getElementById('chkPlanes').checked = false;
+      document.getElementById('chkExtend').checked = false;
+      setQuickView('sgk');
+      setLightMode('sun');
+    });
+
+    // 4 góc nhìn nhanh
+    function setQuickView(v) {
+      ['SGK', 'Wall', 'Side', 'Top'].forEach((k) => {
+        document.getElementById('btnView' + k).classList.toggle('active', k.toLowerCase() === v);
+      });
+      if (v === 'sgk') { cam.yaw = -0.44; cam.pitch = 0.16; cam.dist = 9.8; }
+      else if (v === 'wall') { cam.yaw = 0; cam.pitch = 0.04; cam.dist = 9.6; }
+      else if (v === 'side') { cam.yaw = -1.28; cam.pitch = 0.14; cam.dist = 9.8; }
+      else if (v === 'top') { cam.yaw = 0; cam.pitch = 1.44; cam.dist = 10.6; }
+      renderScene();
+    }
+    document.getElementById('btnViewSGK').addEventListener('click', () => setQuickView('sgk'));
+    document.getElementById('btnViewWall').addEventListener('click', () => setQuickView('wall'));
+    document.getElementById('btnViewSide').addEventListener('click', () => setQuickView('side'));
+    document.getElementById('btnViewTop').addEventListener('click', () => setQuickView('top'));
+
+    // Sliders
+    document.getElementById('sliderPhi').addEventListener('input', (e) => {
+      if (state.lightMode === 'coincide') setLightMode('sun');
+      state.phiDeg = parseInt(e.target.value, 10);
+      syncSliders(); renderScene();
+    });
+    document.getElementById('sliderTheta').addEventListener('input', (e) => {
+      if (state.lightMode === 'coincide') setLightMode('sun');
+      state.thetaDeg = parseInt(e.target.value, 10);
+      syncSliders(); renderScene();
+    });
+    document.getElementById('sliderBeta').addEventListener('input', (e) => { state.betaDeg = parseInt(e.target.value, 10); syncSliders(); renderScene(); });
+    document.getElementById('sliderGamma').addEventListener('input', (e) => { state.gammaDeg = parseInt(e.target.value, 10); syncSliders(); renderScene(); });
+
+    // Checkboxes
+    document.getElementById('chkRays').addEventListener('change', (e) => { state.showRays = e.target.checked; renderScene(); });
+    document.getElementById('chkPlanes').addEventListener('change', (e) => { state.showPlanes = e.target.checked; renderScene(); });
+    document.getElementById('chkExtend').addEventListener('change', (e) => { state.showExtend = e.target.checked; renderScene(); });
+
+    // Ẩn / Hiện Lời giải
+    const btnToggleSolution = document.getElementById('btnToggleSolution');
+    const solutionWrapper = document.getElementById('solutionWrapper');
+    btnToggleSolution.addEventListener('click', () => {
+      state.solutionOpen = !state.solutionOpen;
+      solutionWrapper.classList.toggle('open', state.solutionOpen);
+      solutionWrapper.setAttribute('aria-hidden', String(!state.solutionOpen));
+      btnToggleSolution.textContent = state.solutionOpen ? '📕 Ẩn Lời giải' : '📖 Lời giải (Ẩn/Hiện)';
+      if (state.solutionOpen && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([solutionWrapper]);
+      }
+    });
+
+    // Toàn màn hình
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      setTimeout(resizeCanvas, 120);
+    });
+
+    // Thoát và đóng trình duyệt
+    const exitModal = document.getElementById('exitModal');
+    document.getElementById('btnExit').addEventListener('click', () => {
+      window.close();
+      setTimeout(() => { if (!window.closed) exitModal.classList.add('show'); }, 150);
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => exitModal.classList.remove('show'));
+    exitModal.addEventListener('click', (e) => { if (e.target === exitModal) exitModal.classList.remove('show'); });
+
+    // Khởi chạy ứng dụng
+    window.onload = () => {
+      syncSliders();
+      resizeCanvas();
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+</html>

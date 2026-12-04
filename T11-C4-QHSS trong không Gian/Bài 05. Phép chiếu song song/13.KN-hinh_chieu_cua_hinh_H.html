@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng 3D Toán 11: Hình chiếu của một hình H qua phép chiếu song song</title>
+
+  <!-- Nạp MathJax 3 theo yêu cầu -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: { typeset: true }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* ==========================================================================
+       BIẾN THIẾT KẾ & BỐ CỤC CHUNG (RESPONSIVE DESKTOP & MOBILE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #0f766e;
+      --orange: #ea580c;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --danger: #dc2626;
+      --success: #15803d;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       1. HEADER & HỘP ĐỊNH NGHĨA SGK VÀNG CAM
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.2rem, 2.1vw, 1.7rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .header-title .subtitle {
+      font-size: 0.88rem;
+      color: #bfdbfe;
+      margin-top: 2px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-hdr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .btn-hdr:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-hdr.btn-sol {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    .btn-hdr.btn-sol:hover {
+      background: #115e59;
+    }
+
+    .btn-hdr.btn-exit {
+      background: rgba(220, 38, 38, 0.88);
+      border-color: #fca5a5;
+    }
+
+    .btn-hdr.btn-exit:hover {
+      background: #b91c1c;
+    }
+
+    /* Hộp định nghĩa SGK màu vàng cam đặc trưng Kết nối tri thức */
+    .sgk-def-box {
+      background: var(--amber-bg);
+      color: #1e293b;
+      border: 2px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: clamp(0.92rem, 1.15vw, 1rem);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .sgk-def-box .highlight-red {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       2. BỐ CỤC CHÍNH 2 CỘT (TRÁI: CANVAS 3D ~64% | PHẢI: ĐIỀU KHIỂN & SỐ LIỆU ~36%)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 64%) minmax(0, 36%);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Cột trái: Canvas 3D + Thanh điều khiển phát/góc nhìn */
+    .canvas-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-topbar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    .hint-pill {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #simCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: calc(100% - 24px);
+    }
+
+    .canvas-badge.textbook {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+    }
+
+    .canvas-bottombar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.btn-play {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn.btn-play:hover {
+      background: #15803d;
+    }
+
+    .btn.btn-play.playing {
+      background: #d97706;
+      border-color: #b45309;
+    }
+
+    .btn.btn-sun.active {
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+    }
+
+    .btn.btn-view.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Cột phải: Bảng điều khiển + Bảng số liệu */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .sub-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-model {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .btn-model:hover {
+      background: #eef2ff;
+      border-color: #93c5fd;
+    }
+
+    .btn-model.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .slider-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .slider-val {
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Bảng số liệu thời gian thực */
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .metrics-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 48%;
+    }
+
+    .metrics-table td {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-ortho { background: #dcfce7; color: #166534; }
+    .pill-oblique { background: #dbeafe; color: #1e40af; }
+    .pill-degen { background: #fee2e2; color: #b91c1c; }
+
+    /* ==========================================================================
+       3. SECTION CÔNG THỨC TOÁN HỌC, LỜI GIẢI & GỢI Ý SƯ PHẠM
+       ========================================================================== */
+    .section-card {
+      padding: 18px 20px;
+    }
+
+    .section-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 19px;
+      background: var(--primary);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.94rem;
+    }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    .var-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-muted);
+    }
+
+    .var-table td:first-child {
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      width: 26%;
+    }
+
+    /* Section Lời giải & Phân tích (Ẩn/Hiện mượt mà) */
+    .collapsible {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+
+    .collapsible.open {
+      grid-template-rows: 1fr;
+    }
+
+    .collapsible-inner {
+      overflow: hidden;
+    }
+
+    .solution-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .solution-card h2 {
+      color: #166534;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .solution-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+
+    /* Gợi ý sư phạm cho giáo viên */
+    .pedagogy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .pedagogy-guide {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #ffffff;
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* ==========================================================================
+       4. FOOTER BẮT BUỘC
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 15px 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       MODAL HƯỚNG DẪN ĐÓNG TAB (KHÔNG DÙNG ALERT/CONFIRM)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .main-grid,
+      .formula-grid,
+      .pedagogy-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        height: 420px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+      }
+      .canvas-stage {
+        height: 340px;
+      }
+      .model-grid {
+        grid-template-columns: 1fr;
+      }
+      .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. HEADER + ĐỊNH NGHĨA SGK -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>Hình chiếu của một hình $\mathscr{H}$ qua phép chiếu song song</h1>
+          <div class="subtitle">Toán 11 &bull; SGK Kết nối tri thức với cuộc sống (GDPT 2018)</div>
+        </div>
+
+        <div class="header-toolbar">
+          <div class="segmented" role="group" aria-label="Chế độ hiển thị">
+            <button id="btnModeReal" class="seg-btn active" type="button">☀️ Chế độ Chân thực</button>
+            <button id="btnModeBook" class="seg-btn" type="button">📐 Chế độ Sách giáo khoa</button>
+          </div>
+          <button id="btnToggleSolution" class="btn-hdr btn-sol" type="button">📖 Hiện Lời giải</button>
+          <button id="btnFullscreen" class="btn-hdr" type="button">⛶ Toàn màn hình</button>
+          <button id="btnExit" class="btn-hdr btn-exit" type="button">✕ Thoát và đóng trình duyệt</button>
+        </div>
+      </div>
+
+      <!-- Khung vàng cam nguyên văn định nghĩa SGK -->
+      <div class="sgk-def-box">
+        Cho hình $\mathscr{H}$. Tập hợp $\mathscr{H}'$ các hình chiếu $M'$ của các điểm $M$ thuộc $\mathscr{H}$ qua phép chiếu song song được gọi là <span class="highlight-red">hình chiếu</span> của $\mathscr{H}$ qua phép chiếu song song đó.
+      </div>
+    </header>
+
+    <!-- 2. BỐ CỤC CHÍNH 2 CỘT -->
+    <main class="main-grid">
+      <!-- CỘT TRÁI: CANVAS 3D + THANH PHÁT & GÓC NHÌN NHANH -->
+      <section class="card canvas-card" aria-label="Mô phỏng 3D trực quan">
+        <div class="canvas-topbar">
+          <span class="canvas-title">Không gian 3D tương tác (HTML5 Canvas)</span>
+          <span class="hint-pill">🖱️ Kéo xoay 360° &bull; Cuộn phóng to/thu nhỏ</span>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="simCanvas"></canvas>
+          <div id="canvasBadge" class="canvas-badge">
+            Hình chữ "A" (SGK) &bull; Chiếu vuông góc ($\theta = 90^\circ$)
+          </div>
+        </div>
+
+        <div class="canvas-bottombar">
+          <div class="btn-group">
+            <button id="btnPlayScan" class="btn btn-play" type="button">▶ Quét điểm M</button>
+            <button id="btnSunMove" class="btn btn-sun" type="button">🌅 Chuyển động Mặt Trời</button>
+            <button id="btnReset" class="btn" type="button">↺ Reset chuẩn SGK</button>
+          </div>
+
+          <div class="btn-group">
+            <button id="btnViewSGK" class="btn btn-view active" type="button">Góc nhìn SGK</button>
+            <button id="btnViewTop" class="btn btn-view" type="button">Nhìn từ trên xuống</button>
+            <button id="btnViewSide" class="btn btn-view" type="button">Nhìn ngang</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN + BẢNG SỐ LIỆU -->
+      <aside class="right-column">
+        <!-- Bảng điều khiển thông số -->
+        <section class="card panel-card" aria-label="Bảng điều khiển thông số">
+          <h2 class="panel-title">Điều khiển mô hình &amp; tham số</h2>
+
+          <div>
+            <div class="sub-label">Chọn hình mẫu $\mathscr{H}$</div>
+            <div class="model-grid">
+              <button id="btnModelA" class="btn-model active" type="button">1. Hình chữ A<br/>(SGK)</button>
+              <button id="btnModelHoiAn" class="btn-model" type="button">2. Gánh hàng rong<br/>Hội An</button>
+              <button id="btnModelRect" class="btn-model" type="button">3. Khung chữ nhật<br/>+ đường chéo</button>
+            </div>
+          </div>
+
+          <div class="slider-list">
+            <!-- Tiến trình quét M -->
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderScan">Tiến trình quét điểm $M \in \mathscr{H}$</label>
+                <span class="slider-val" id="valScan">100%</span>
+              </div>
+              <input type="range" id="sliderScan" min="0" max="100" step="0.5" value="100" />
+            </div>
+
+            <!-- Góc nâng phương chiếu theta -->
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderTheta">Góc nâng phương chiếu $\theta$</label>
+                <span class="slider-val" id="valTheta">90°</span>
+              </div>
+              <input type="range" id="sliderTheta" min="25" max="90" step="1" value="90" />
+            </div>
+
+            <!-- Góc phương vị phương chiếu psi -->
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderPsi">Góc phương vị phương chiếu $\psi$</label>
+                <span class="slider-val" id="valPsi">30°</span>
+              </div>
+              <input type="range" id="sliderPsi" min="-180" max="180" step="1" value="30" />
+            </div>
+
+            <!-- Góc nghiêng mặt phẳng chứa H -->
+            <div class="slider-box" id="boxTilt">
+              <div class="slider-top">
+                <label for="sliderTilt">Góc nghiêng mặt phẳng chứa $\mathscr{H}$</label>
+                <span class="slider-val" id="valTilt">25°</span>
+              </div>
+              <input type="range" id="sliderTilt" min="0" max="90" step="1" value="25" />
+            </div>
+
+            <!-- Độ cao h -->
+            <div class="slider-box" id="boxHeight">
+              <div class="slider-top">
+                <label for="sliderHeight">Độ cao $h$ của $\mathscr{H}$ so với $(\alpha)$</label>
+                <span class="slider-val" id="valHeight">1.4 m</span>
+              </div>
+              <input type="range" id="sliderHeight" min="0.2" max="2.5" step="0.1" value="1.4" />
+            </div>
+          </div>
+
+          <!-- Công tắc bật/tắt -->
+          <div class="checkbox-grid">
+            <label class="check-item">
+              <input type="checkbox" id="chkScanPoint" checked />
+              <span>Hiện điểm quét $M, M'$</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkRays" checked />
+              <span>Hiện tia chiếu từ đỉnh</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkLabels" checked />
+              <span>Hiện nhãn &amp; ký hiệu</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkSun" checked />
+              <span>Hiện Mặt Trời &amp; tia nắng</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Bảng số liệu thời gian thực -->
+        <section class="card panel-card" aria-label="Bảng số liệu thời gian thực">
+          <h2 class="panel-title">Bảng số liệu thời gian thực</h2>
+          <table class="metrics-table">
+            <tbody>
+              <tr>
+                <th>Điểm động $M(x;\, y;\, z)$</th>
+                <td id="mPointM">(0.00; 0.00; 1.40) m</td>
+              </tr>
+              <tr>
+                <th>Hình chiếu $M'(x';\, y';\, 0)$</th>
+                <td id="mPointMp" style="color: #dc2626;">(0.00; 0.00; 0.00) m</td>
+              </tr>
+              <tr>
+                <th>Vectơ chỉ phương $\vec{u}_\Delta$</th>
+                <td id="mVecU">(0.00; 0.00; 1.00)</td>
+              </tr>
+              <tr>
+                <th>Góc nâng $\theta$ &amp; Hệ số $\cot\theta$</th>
+                <td id="mThetaCot">90° &bull; cot θ = 0.00</td>
+              </tr>
+              <tr>
+                <th>Trạng thái hình chiếu</th>
+                <td id="mStatus"><span class="status-pill pill-ortho">Chiếu vuông góc</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 3. SECTION CÔNG THỨC TOÁN HỌC -->
+    <section class="card section-card" aria-label="Công thức toán học">
+      <h2 class="section-title">Công thức toán học &amp; Giải thích đại lượng</h2>
+      <div class="formula-grid">
+        <div class="formula-box">
+          <p><strong>1. Định nghĩa tập hợp hình chiếu của hình $\mathscr{H}$:</strong></p>
+          $$\mathscr{H}' = \left\{ M' \in (\alpha) \;\middle|\; M \in \mathscr{H},\; MM' \parallel \Delta \;\text{(hoặc } M \in (\alpha) \Rightarrow M' \equiv M\text{)} \right\}$$
+          <p style="margin-top: 10px;"><strong>2. Công thức tọa độ trong $Oxyz$ với $(\alpha): z = 0$ và $\vec{u}_\Delta = (a;\, b;\, c)$ ($c \neq 0$):</strong></p>
+          $$M(x;\, y;\, z) \longmapsto M'\!\left(x - \frac{a}{c}z;\; y - \frac{b}{c}z;\; 0\right)$$
+        </div>
+
+        <table class="var-table">
+          <tbody>
+            <tr>
+              <td>$\mathscr{H},\, \mathscr{H}'$</td>
+              <td>Hình gốc trong không gian và tập hợp hình chiếu của nó trên $(\alpha)$.</td>
+            </tr>
+            <tr>
+              <td>$M,\, M'$</td>
+              <td>Điểm bất kỳ thuộc $\mathscr{H}$ và hình chiếu song song tương ứng trên $(\alpha)$.</td>
+            </tr>
+            <tr>
+              <td>$(\alpha),\, \Delta$</td>
+              <td>Mặt phẳng chiếu $(\alpha)$ và đường thẳng phương chiếu $\Delta$ cắt $(\alpha)$.</td>
+            </tr>
+            <tr>
+              <td>$\theta,\, \cot\theta$</td>
+              <td>Góc nâng giữa $\Delta$ và $(\alpha)$; $\cot\theta$ là hệ số kéo giãn bóng theo phương ngang.</td>
+            </tr>
+            <tr>
+              <td>$\vec{u}_\Delta$</td>
+              <td>Vectơ chỉ phương đơn vị của $\Delta$: $(\cos\theta\cos\psi;\, \cos\theta\sin\psi;\, \sin\theta)$.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. SECTION LỜI GIẢI & PHÂN TÍCH (MẶC ĐỊNH ẨN) -->
+    <div id="solutionWrapper" class="collapsible" aria-hidden="true">
+      <div class="collapsible-inner">
+        <section class="solution-card">
+          <h2>📖 Lời giải &amp; Phân tích chi tiết bài học</h2>
+          <ol class="solution-list">
+            <li>
+              <strong>Bản chất của hình chiếu một hình $\mathscr{H}$:</strong>
+              Hình chiếu $\mathscr{H}'$ không phải chỉ là chiếu một điểm rời rạc, mà là <em>tập hợp tất cả các hình chiếu $M'$</em> khi điểm $M$ quét qua toàn bộ hình $\mathscr{H}$. Nhờ nút <strong>▶ Quét điểm M</strong>, ta thấy rõ từng điểm $M \in \mathscr{H}$ tạo ra một điểm $M' \in (\alpha)$ nối tiếp nhau thành hình $\mathscr{H}'$.
+            </li>
+            <li>
+              <strong>Cách xác định hình chiếu của hình chữ "A" (SGK):</strong>
+              Hình chữ "A" được cấu tạo bởi 3 đoạn thẳng nối 5 điểm đặc trưng: đỉnh $A_1$, hai chân $A_2, A_3$ và hai đầu thanh ngang $A_4, A_5$. Vì phép chiếu song song <em>biến đoạn thẳng thành đoạn thẳng</em> (khi đoạn thẳng không song song với phương chiếu $\Delta$), ta chỉ cần dựng 5 tia chiếu song song với $\Delta$ từ $A_1, A_2, A_3, A_4, A_5$ cắt $(\alpha)$ tại $A_1', A_2', A_3', A_4', A_5'$ rồi nối các đoạn $A_1'A_2'$, $A_1'A_3'$ và $A_4'A_5'$ sẽ thu được hình chiếu chữ "A" trên $(\alpha)$.
+            </li>
+            <li>
+              <strong>Liên hệ thực tế — Bóng đổ của người bán hàng rong trên đường phố Hội An:</strong>
+              Do Mặt Trời ở rất xa Trái Đất (khoảng $150$ triệu km), chùm tia sáng Mặt Trời chiếu xuống một đoạn phố nhỏ được xem là <strong>các đường thẳng song song</strong> có chung phương $\Delta$. Khi đó, mặt đường phẳng đóng vai trò là mặt phẳng chiếu $(\alpha)$, còn bóng đổ của người bán hàng và đôi quang gánh hoa chính là <strong>hình chiếu song song $\mathscr{H}'$</strong>.
+            </li>
+            <li>
+              <strong>Các trường hợp đặc biệt cần lưu ý:</strong>
+              (a) Khi $\theta = 90^\circ$ (nắng đứng bóng), ta có <em>phép chiếu vuông góc</em> ($\cot 90^\circ = 0$), bóng thu gọn ngay dưới chân vật thể;
+              (b) Khi góc nâng $\theta$ nhỏ (buổi sáng sớm hoặc chiều tà), $\cot\theta$ lớn nên bóng đổ bị kéo dài mạnh;
+              (c) Nếu mặt phẳng chứa hình phẳng $\mathscr{H}$ (như hình chữ A) <strong>song song với phương chiếu $\Delta$</strong> (ví dụ: góc nghiêng chữ A bằng $90^\circ$ khi $\theta = 90^\circ$), toàn bộ hình chiếu $\mathscr{H}'$ sẽ <strong>suy biến thành một đoạn thẳng</strong> trên $(\alpha)$.
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+
+    <!-- 5. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="card section-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2 class="section-title">Gợi ý sư phạm &amp; 4 câu hỏi dẫn dắt trên lớp</h2>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">1. Tại sao để vẽ hình chiếu của hình chữ "A" ta chỉ cần chiếu 5 điểm $A_1, A_2, A_3, A_4, A_5$ rồi nối lại?</div>
+          <div class="pedagogy-guide">
+            <strong>Hướng dẫn thao tác:</strong> Chọn <em>1. Hình chữ A (SGK)</em>, chuyển sang <strong>Chế độ Sách giáo khoa</strong> và bấm <strong>▶ Quét điểm M</strong> để học sinh thấy khi $M$ chạy trên từng đoạn thẳng của chữ A thì $M'$ cũng vẽ nên đúng các đoạn thẳng nối 5 điểm chiếu $A_1', \dots, A_5'$.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">2. Có khi nào hình chiếu của cả hình chữ "A" lại chỉ là một đoạn thẳng duy nhất không?</div>
+          <div class="pedagogy-guide">
+            <strong>Hướng dẫn thao tác:</strong> Giữ nguyên góc nâng $\theta = 90^\circ$, kéo thanh trượt <strong>Góc nghiêng mặt phẳng chứa $\mathscr{H}$</strong> lên $90^\circ$ (dựng đứng chữ A song song phương chiếu $\Delta$). Bảng số liệu sẽ báo <em>Suy biến thành đoạn thẳng</em>!
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">3. Vì sao bóng của người bán hàng rong ở Hội An dài nhất vào lúc sáng sớm/chiều muộn và ngắn nhất vào giữa trưa?</div>
+          <div class="pedagogy-guide">
+            <strong>Hướng dẫn thao tác:</strong> Chọn <em>2. Gánh hàng rong Hội An</em> ở <strong>Chế độ Chân thực</strong>, bấm <strong>🌅 Chuyển động Mặt Trời</strong> và cho học sinh quan sát sự thay đổi của góc nâng $\theta$ cùng hệ số kéo giãn $\cot\theta$.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">4. Hình chiếu song song của một hình chữ nhật có luôn là hình chữ nhật không? Tính chất nào được bảo toàn?</div>
+          <div class="pedagogy-guide">
+            <strong>Hướng dẫn thao tác:</strong> Chọn <em>3. Khung chữ nhật + đường chéo</em>, kéo góc nâng $\theta$ xuống khoảng $45^\circ$ và xoay góc phương vị $\psi$. Học sinh sẽ thấy góc vuông bị biến dạng thành hình bình hành nhưng hai cặp cạnh đối vẫn song song và hai đường chéo vẫn cắt nhau tại trung điểm.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER BẮT BUỘC -->
+    <footer class="app-footer">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </footer>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN ĐÓNG TAB (KHÔNG DÙNG ALERT/CONFIRM) -->
+  <div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Đóng tab trình duyệt</h3>
+      <p>
+        Trình duyệt đã chặn lệnh tự đóng tab vì lý do bảo mật.<br />
+        Thầy/Cô vui lòng nhấn <span class="kbd">Ctrl</span> + <span class="kbd">W</span> (hoặc <span class="kbd">⌘</span> + <span class="kbd">W</span> trên macOS) hoặc bấm dấu <strong>✕</strong> trên thanh tab để đóng.
+      </p>
+      <button id="btnCloseModal" class="btn btn-view active" type="button" style="padding: 8px 20px;">Đã hiểu</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TRẠNG THÁI ỨNG DỤNG & THAM SỐ HÌNH HỌC 3D
+       ========================================================================== */
+    const state = {
+      style: 'realistic',   // 'realistic' | 'textbook'
+      model: 'letterA',     // 'letterA' | 'hoian' | 'rect'
+      scanPct: 100,         // 0 .. 100 (%)
+      thetaDeg: 90,         // 25 .. 90 (độ)
+      psiDeg: 30,           // -180 .. 180 (độ)
+      tiltDeg: 25,          // 0 .. 90 (độ nghiêng mặt phẳng chứa H quanh trục Ox)
+      heightM: 1.4,         // 0.2 .. 2.5 (m)
+      showScanPoint: true,
+      showRays: true,
+      showLabels: true,
+      showSun: true,
+      isScanning: false,
+      isSunMoving: false,
+      sunTime: 0,
+      solutionOpen: false
+    };
+
+    // Camera 3D tự viết (Orbit Camera)
+    const cam = {
+      yaw: -0.58,
+      pitch: 0.42,
+      dist: 9.2,
+      fov: 560,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('canvasStage');
+
+    /* ==========================================================================
+       TOÁN HỌC 3D: VECTƠ PHƯƠNG CHIẾU, PHÉP CHIẾU SONG SONG & CAMERA 3D
+       ========================================================================== */
+    function getProjectionDir() {
+      const th = (state.thetaDeg * Math.PI) / 180;
+      const ps = (state.psiDeg * Math.PI) / 180;
+      return {
+        a: Math.cos(th) * Math.cos(ps),
+        b: Math.cos(th) * Math.sin(ps),
+        c: Math.sin(th)
+      };
+    }
+
+    function projectToPlane(pt, u) {
+      const k = pt.z / u.c;
+      return {
+        x: pt.x - k * u.a,
+        y: pt.y - k * u.b,
+        z: 0
+      };
+    }
+
+    function project3D(pt, w, h) {
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+
+      const x1 = pt.x * cy - pt.y * sy;
+      const y1 = pt.x * sy + pt.y * cy;
+      const z1 = pt.z - 0.9; // căn tâm nhìn cao 0.9m
+
+      const x2 = x1;
+      const y2 = y1 * sp + z1 * cp;
+      const z2 = y1 * cp - z1 * sp;
+
+      const depth = cam.dist + z2;
+      const scale = cam.fov / Math.max(1.8, depth);
+
+      return {
+        sx: w * 0.5 + x2 * scale,
+        sy: h * 0.54 - y2 * scale,
+        depth,
+        scale
+      };
+    }
+
+    // Xoay điểm cục bộ (lx, ly, 0) nghiêng theo góc tiltDeg quanh trục Ox và nâng lên độ cao h
+    function transformPlanarPoint(lx, ly) {
+      const t = (state.tiltDeg * Math.PI) / 180;
+      const cosT = Math.cos(t);
+      const sinT = Math.sin(t);
+      return {
+        x: lx,
+        y: ly * cosT,
+        z: state.heightM + ly * sinT
+      };
+    }
+
+    /* ==========================================================================
+       TẠO DỮ LIỆU HÌNH HỌC CHO 3 MÔ HÌNH (CHỮ A, GÁNH HÀNG RONG HỘI AN, CHỮ NHẬT)
+       ========================================================================== */
+    function getLetterAGeometry() {
+      // 5 điểm đặc trưng của chữ A trong mặt phẳng cục bộ
+      const pts = [
+        { id: 'A₁', p: transformPlanarPoint(0.0, 1.15) },
+        { id: 'A₂', p: transformPlanarPoint(-0.85, -0.95) },
+        { id: 'A₃', p: transformPlanarPoint(0.85, -0.95) },
+        { id: 'A₄', p: transformPlanarPoint(-0.46, 0.02) },
+        { id: 'A₅', p: transformPlanarPoint(0.46, 0.02) }
+      ];
+      // 3 đoạn thẳng cấu tạo chữ A
+      const segments = [
+        [pts[0].p, pts[1].p],
+        [pts[0].p, pts[2].p],
+        [pts[3].p, pts[4].p]
+      ];
+      return { pts, segments };
+    }
+
+    function getRectGeometry() {
+      const pts = [
+        { id: 'A', p: transformPlanarPoint(-1.1, 0.75) },
+        { id: 'B', p: transformPlanarPoint(1.1, 0.75) },
+        { id: 'C', p: transformPlanarPoint(1.1, -0.75) },
+        { id: 'D', p: transformPlanarPoint(-1.1, -0.75) }
+      ];
+      const segments = [
+        [pts[0].p, pts[1].p],
+        [pts[1].p, pts[2].p],
+        [pts[2].p, pts[3].p],
+        [pts[3].p, pts[0].p],
+        [pts[0].p, pts[2].p], // đường chéo AC
+        [pts[1].p, pts[3].p]  // đường chéo BD
+      ];
+      return { pts, segments };
+    }
+
+    function getHoiAnGeometry() {
+      // Người bán hàng rong đứng tại (0, 0, 0), cao ~1.72m, đòn gánh dọc trục Ox
+      const hatTop = { x: 0, y: 0, z: 1.82 };
+      const hatRim = [];
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12;
+        hatRim.push({ x: 0.32 * Math.cos(a), y: 0.32 * Math.sin(a), z: 1.56 });
+      }
+      const shoulder = { x: 0, y: 0, z: 1.38 };
+      const waist = { x: 0, y: 0, z: 0.92 };
+      const leftFoot = { x: -0.14, y: 0.12, z: 0 };
+      const rightFoot = { x: 0.14, y: -0.12, z: 0 };
+
+      // Đòn gánh cong nhẹ dọc trục Ox
+      const poleL = { x: -1.18, y: 0, z: 1.33 };
+      const poleR = { x: 1.18, y: 0, z: 1.33 };
+      const basketLTop = { x: -1.18, y: 0, z: 0.68 };
+      const basketRTop = { x: 1.18, y: 0, z: 0.68 };
+      const basketLBot = { x: -1.18, y: 0, z: 0.36 };
+      const basketRBot = { x: 1.18, y: 0, z: 0.36 };
+
+      // Các điểm đặc trưng để chiếu tia khi bật "Hiện tia chiếu từ đỉnh"
+      const pts = [
+        { id: 'Đỉnh nón', p: hatTop },
+        { id: 'Đầu gánh trái', p: poleL },
+        { id: 'Đầu gánh phải', p: poleR },
+        { id: 'Thúng trái', p: basketLBot },
+        { id: 'Thúng phải', p: basketRBot }
+      ];
+
+      // Các đoạn thẳng chính dùng cho quét điểm M
+      const segments = [
+        [leftFoot, waist],
+        [rightFoot, waist],
+        [waist, shoulder],
+        [shoulder, hatTop],
+        [poleL, poleR],
+        [poleL, basketLTop],
+        [poleR, basketRTop]
+      ];
+
+      return {
+        pts,
+        segments,
+        hatTop,
+        hatRim,
+        shoulder,
+        waist,
+        leftFoot,
+        rightFoot,
+        poleL,
+        poleR,
+        basketLTop,
+        basketRTop,
+        basketLBot,
+        basketRBot
+      };
+    }
+
+    // Lấy vị trí điểm quét M theo tỉ lệ pct ∈ [0, 100] dọc theo các đoạn segments
+    function samplePointOnSegments(segments, pct) {
+      const lengths = segments.map(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+      const totalLen = lengths.reduce((s, l) => s + l, 0) || 1;
+      const target = (Math.max(0, Math.min(100, pct)) / 100) * totalLen;
+
+      let acc = 0;
+      const partialSegments = [];
+      let currentPt = segments[0][0];
+
+      for (let i = 0; i < segments.length; i++) {
+        const [a, b] = segments[i];
+        const segL = lengths[i];
+        if (acc + segL <= target) {
+          partialSegments.push([a, b]);
+          currentPt = b;
+          acc += segL;
+        } else {
+          const remain = Math.max(0, target - acc);
+          const t = segL > 0 ? remain / segL : 0;
+          const pt = {
+            x: a.x + (b.x - a.x) * t,
+            y: a.y + (b.y - a.y) * t,
+            z: a.z + (b.z - a.z) * t
+          };
+          if (t > 0.001) partialSegments.push([a, pt]);
+          currentPt = pt;
+          break;
+        }
+      }
+      return { currentPt, partialSegments };
+    }
+
+    /* ==========================================================================
+       TIỆN ÍCH VẼ 3D TRÊN CANVAS
+       ========================================================================== */
+    function drawSeg3D(p1, p2, w, h, color, width = 2, dashed = false) {
+      const a = project3D(p1, w, h);
+      const b = project3D(p2, w, h);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPoly3D(points, w, h, fill, stroke = null, lineWidth = 1.2) {
+      const pts2 = points.map((p) => project3D(p, w, h));
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts2[0].sx, pts2[0].sy);
+      for (let i = 1; i < pts2.length; i++) ctx.lineTo(pts2[i].sx, pts2[i].sy);
+      ctx.closePath();
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawDot3D(pt, w, h, radius, color, ring = true) {
+      const p = project3D(pt, w, h);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
+      ctx.fill();
+      if (ring) {
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawLabel3D(pt, text, w, h, ox = 8, oy = -8, color = '#0f172a') {
+      if (!state.showLabels) return;
+      const p = project3D(pt, w, h);
+      ctx.save();
+      ctx.font = 'bold 13px "Segoe UI", sans-serif';
+      if (state.style === 'realistic') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(text, p.sx + ox, p.sy + oy);
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(text, p.sx + ox, p.sy + oy);
+      ctx.restore();
+    }
+
+    function drawArrowHead(x1, y1, x2, y2, color, size = 9) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - size * Math.cos(ang - 0.42), y2 - size * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - size * Math.cos(ang + 0.42), y2 - size * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       VẼ BỐI CẢNH PHỐ CỔ HỘI AN (CHẾ ĐỘ CHÂN THỰC + MÔ HÌNH HỘI AN)
+       ========================================================================== */
+    function drawHoiAnBackdrop(w, h) {
+      // Bầu trời nắng ấm Hội An
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.58);
+      sky.addColorStop(0, '#fde68a');
+      sky.addColorStop(0.5, '#fef3c7');
+      sky.addColorStop(1, '#fffbeb');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Dãy nhà cổ tường vàng mái ngói nâu phía xa
+      const horizonY = h * 0.44;
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.globalAlpha = 0.25;
+      ctx.fillRect(0, horizonY - 78, w * 0.28, 78);
+      ctx.fillRect(w * 0.72, horizonY - 84, w * 0.28, 84);
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath();
+      ctx.moveTo(0, horizonY - 78);
+      ctx.lineTo(w * 0.30, horizonY - 78);
+      ctx.lineTo(w * 0.26, horizonY - 98);
+      ctx.lineTo(0, horizonY - 98);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.70, horizonY - 84);
+      ctx.lineTo(w, horizonY - 84);
+      ctx.lineTo(w, horizonY - 104);
+      ctx.lineTo(w * 0.74, horizonY - 104);
+      ctx.closePath();
+      ctx.fill();
+
+      // Đèn lồng Hội An lung linh phía trên
+      ctx.globalAlpha = 0.85;
+      const lanterns = [
+        { x: w * 0.22, y: 54, c: '#ef4444' },
+        { x: w * 0.36, y: 44, c: '#f59e0b' },
+        { x: w * 0.64, y: 46, c: '#ec4899' },
+        { x: w * 0.78, y: 56, c: '#ef4444' }
+      ];
+      ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, 34);
+      ctx.quadraticCurveTo(w * 0.5, 62, w * 0.88, 34);
+      ctx.stroke();
+
+      lanterns.forEach((lt) => {
+        ctx.fillStyle = lt.c;
+        ctx.beginPath();
+        ctx.ellipse(lt.x, lt.y, 7, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       VẼ MÔ HÌNH NGƯỜI BÁN HÀNG RONG HỘI AN 3D & BÓNG ĐỔ SONG SONG
+       ========================================================================== */
+    function drawHoiAnVendor(geom, u, w, h) {
+      const isReal = state.style === 'realistic';
+      const shadowColor = isReal ? 'rgba(30, 41, 59, 0.42)' : 'rgba(15, 23, 42, 0.22)';
+      const shadowStroke = isReal ? 'rgba(30, 41, 59, 0.55)' : '#1e293b';
+
+      // 1. BÓNG ĐỔ H' TRÊN MẶT ĐƯỜNG (α)
+      // Bóng nón lá
+      const hatShadowPoly = geom.hatRim.map((p) => projectToPlane(p, u));
+      drawPoly3D(hatShadowPoly, w, h, shadowColor, shadowStroke, 1.2);
+      // Bóng thân người & chân
+      const shP = projectToPlane(geom.shoulder, u);
+      const waP = projectToPlane(geom.waist, u);
+      const lfP = projectToPlane(geom.leftFoot, u);
+      const rfP = projectToPlane(geom.rightFoot, u);
+      drawSeg3D(lfP, waP, w, h, shadowStroke, 5);
+      drawSeg3D(rfP, waP, w, h, shadowStroke, 5);
+      drawSeg3D(waP, shP, w, h, shadowStroke, 9);
+
+      // Bóng đòn gánh & hai thúng hoa
+      const pLP = projectToPlane(geom.poleL, u);
+      const pRP = projectToPlane(geom.poleR, u);
+      const bLTopP = projectToPlane(geom.basketLTop, u);
+      const bRTopP = projectToPlane(geom.basketRTop, u);
+      const bLBotP = projectToPlane(geom.basketLBot, u);
+      const bRBotP = projectToPlane(geom.basketRBot, u);
+
+      drawSeg3D(pLP, pRP, w, h, shadowStroke, 3);
+      drawSeg3D(pLP, bLTopP, w, h, shadowStroke, 1.8);
+      drawSeg3D(pRP, bRTopP, w, h, shadowStroke, 1.8);
+
+      // Bóng 2 thúng hoa (hình tròn chiếu)
+      [bLBotP, bRBotP].forEach((bp) => {
+        const ring = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i * Math.PI * 2) / 10;
+          ring.push({ x: bp.x + 0.30 * Math.cos(a), y: bp.y + 0.30 * Math.sin(a), z: 0 });
+        }
+        drawPoly3D(ring, w, h, shadowColor, shadowStroke, 1.2);
+      });
+
+      // 2. MÔ HÌNH NGƯỜI BÁN HÀNG RONG 3D (H)
+      // Quần & áo dài/áo bà ba
+      drawSeg3D(geom.leftFoot, geom.waist, w, h, isReal ? '#1e293b' : '#0f172a', 5.5);
+      drawSeg3D(geom.rightFoot, geom.waist, w, h, isReal ? '#1e293b' : '#0f172a', 5.5);
+      drawSeg3D(geom.waist, geom.shoulder, w, h, isReal ? '#0ea5e9' : '#1d4ed8', 12);
+
+      // Đòn gánh gỗ & dây quang gánh
+      drawSeg3D(geom.poleL, geom.poleR, w, h, isReal ? '#92400e' : '#0f172a', 4);
+      drawSeg3D(geom.poleL, geom.basketLTop, w, h, isReal ? '#b45309' : '#475569', 1.6);
+      drawSeg3D(geom.poleR, geom.basketRTop, w, h, isReal ? '#b45309' : '#475569', 1.6);
+
+      // Hai thúng hoa rực rỡ
+      [geom.basketLBot, geom.basketRBot].forEach((center, idx) => {
+        const p2 = project3D(center, w, h);
+        const r = Math.max(10, 0.28 * p2.scale);
+        ctx.save();
+        // Thúng mây tre
+        ctx.fillStyle = isReal ? '#d97706' : '#cbd5e1';
+        ctx.strokeStyle = isReal ? '#78350f' : '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p2.sx, p2.sy, r, 0, Math.PI);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Hoa nhiều màu trên miệng thúng
+        if (isReal) {
+          const colors = idx === 0
+            ? ['#ef4444', '#facc15', '#ec4899', '#22c55e']
+            : ['#f97316', '#a855f7', '#facc15', '#22c55e'];
+          colors.forEach((c, ci) => {
+            ctx.fillStyle = c;
+            ctx.beginPath();
+            ctx.arc(p2.sx + (ci - 1.5) * (r * 0.42), p2.sy - r * 0.22 - (ci % 2) * 3, r * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+      });
+
+      // Nón lá Việt Nam
+      for (let i = 0; i < geom.hatRim.length; i++) {
+        const next = (i + 1) % geom.hatRim.length;
+        drawPoly3D(
+          [geom.hatTop, geom.hatRim[i], geom.hatRim[next]],
+          w,
+          h,
+          isReal ? '#fde68a' : '#e2e8f0',
+          isReal ? '#b45309' : '#334155',
+          1
+        );
+      }
+    }
+
+    /* ==========================================================================
+       VẼ TOÀN BỘ KHUNG HÌNH 3D
+       ========================================================================== */
+    function renderScene() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const u = getProjectionDir();
+      const isReal = state.style === 'realistic';
+
+      // 1. NỀN TRỜI / PHÔNG NỀN
+      if (isReal) {
+        if (state.model === 'hoian') {
+          drawHoiAnBackdrop(w, h);
+        } else {
+          const bg = ctx.createLinearGradient(0, 0, 0, h);
+          bg.addColorStop(0, '#dbeafe');
+          bg.addColorStop(0.55, '#f0f9ff');
+          bg.addColorStop(1, '#e2e8f0');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+        }
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. MẶT TRỜI & CHÙM TIA SÁNG SONG SONG (NẾU BẬT)
+      if (state.showSun && isReal) {
+        const sun3D = { x: u.a * 5.2, y: u.b * 5.2, z: u.c * 5.2 + 0.8 };
+        const s2 = project3D(sun3D, w, h);
+        const sx = Math.max(44, Math.min(w - 44, s2.sx));
+        const sy = Math.max(40, Math.min(h * 0.36, s2.sy));
+
+        const glow = ctx.createRadialGradient(sx, sy, 6, sx, sy, 46);
+        glow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+        glow.addColorStop(0.5, 'rgba(251, 191, 36, 0.32)');
+        glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Chùm tia nắng song song mờ
+        for (const offset of [-1.8, 0, 1.8]) {
+          const pTop = { x: offset + u.a * 4.2, y: u.b * 4.2, z: u.c * 4.2 };
+          const pBot = { x: offset, y: 0, z: 0 };
+          drawSeg3D(pTop, pBot, w, h, 'rgba(251, 191, 36, 0.24)', 1.5, true);
+        }
+      }
+
+      // 3. MẶT PHẲNG CHIẾU (α): z = 0
+      const planeSizeX = 3.6;
+      const planeSizeY = 3.0;
+      const planeCorners = [
+        { x: -planeSizeX, y: -planeSizeY, z: 0 },
+        { x: planeSizeX, y: -planeSizeY, z: 0 },
+        { x: planeSizeX, y: planeSizeY, z: 0 },
+        { x: -planeSizeX, y: planeSizeY, z: 0 }
+      ];
+
+      if (isReal) {
+        const floorFill = state.model === 'hoian'
+          ? 'rgba(148, 163, 184, 0.78)'
+          : 'rgba(226, 232, 240, 0.85)';
+        drawPoly3D(planeCorners, w, h, floorFill, '#64748b', 1.6);
+
+        // Lưới lát đá / sàn gỗ phối cảnh tinh tế
+        const gridCol = state.model === 'hoian' ? 'rgba(71, 85, 105, 0.26)' : 'rgba(100, 116, 139, 0.2)';
+        for (let gx = -3; gx <= 3; gx += 0.75) {
+          drawSeg3D({ x: gx, y: -planeSizeY, z: 0 }, { x: gx, y: planeSizeY, z: 0 }, w, h, gridCol, 1);
+        }
+        for (let gy = -2.5; gy <= 2.5; gy += 0.75) {
+          drawSeg3D({ x: -planeSizeX, y: gy, z: 0 }, { x: planeSizeX, y: gy, z: 0 }, w, h, gridCol, 1);
+        }
+      } else {
+        // Chế độ Sách giáo khoa: Hình bình hành màu xám nhạt viền mảnh chuẩn SGK
+        drawPoly3D(planeCorners, w, h, 'rgba(241, 245, 249, 0.92)', '#94a3b8', 1.4);
+      }
+
+      drawLabel3D({ x: -3.2, y: -2.6, z: 0 }, '(α)', w, h, 4, -4, '#1e3a8a');
+
+      // 4. ĐƯỜNG THẲNG PHƯƠNG CHIẾU Δ KÈM MŨI TÊN CHỈ PHƯƠNG
+      const dBase = { x: -2.6, y: 1.5, z: 0 };
+      const dTop = { x: dBase.x + u.a * 2.5, y: dBase.y + u.b * 2.5, z: u.c * 2.5 };
+      drawSeg3D(dBase, dTop, w, h, '#1d4ed8', 2.4, false);
+      const pDb = project3D(dBase, w, h);
+      const pDt = project3D(dTop, w, h);
+      drawArrowHead(pDt.sx, pDt.sy, pDb.sx, pDb.sy, '#1d4ed8', 9);
+      drawLabel3D(dTop, 'Δ', w, h, 8, -4, '#1d4ed8');
+
+      // 5. LẤY DỮ LIỆU HÌNH MẪU HIỆN TẠI
+      let geom;
+      if (state.model === 'letterA') geom = getLetterAGeometry();
+      else if (state.model === 'rect') geom = getRectGeometry();
+      else geom = getHoiAnGeometry();
+
+      // 6. VẼ HÌNH GỐC H, HÌNH CHIẾU H' VÀ CÁC TIA CHIẾU TỪ ĐỈNH
+      const rayColor = state.style === 'textbook' ? '#f59e0b' : 'rgba(245, 158, 11, 0.78)';
+
+      if (state.model === 'hoian') {
+        drawHoiAnVendor(geom, u, w, h);
+        if (state.showRays) {
+          geom.pts.forEach((item) => {
+            const proj = projectToPlane(item.p, u);
+            drawSeg3D(item.p, proj, w, h, rayColor, 1.5, true);
+            drawDot3D(proj, w, h, 3.5, '#ea580c', false);
+          });
+        }
+      } else {
+        // Vẽ hình chiếu H' mờ toàn bộ làm nền tham chiếu
+        geom.segments.forEach(([a, b]) => {
+          const ap = projectToPlane(a, u);
+          const bp = projectToPlane(b, u);
+          drawSeg3D(ap, bp, w, h, 'rgba(15, 23, 42, 0.22)', 2.5, true);
+        });
+
+        // Tô sáng phần hình chiếu H' đã được điểm M quét qua
+        const scanData = samplePointOnSegments(geom.segments, state.scanPct);
+        scanData.partialSegments.forEach(([a, b]) => {
+          const ap = projectToPlane(a, u);
+          const bp = projectToPlane(b, u);
+          drawSeg3D(ap, bp, w, h, isReal ? '#334155' : '#0f172a', 3.6, false);
+        });
+
+        // Tia chiếu màu cam từ các điểm đặc trưng (giống hình chữ A trong SGK)
+        if (state.showRays) {
+          geom.pts.forEach((item) => {
+            const proj = projectToPlane(item.p, u);
+            drawSeg3D(item.p, proj, w, h, rayColor, 2.0, false);
+            drawDot3D(proj, w, h, 3.8, '#ea580c', false);
+            drawLabel3D(proj, item.id + "'", w, h, 6, 12, '#475569');
+          });
+        }
+
+        // Vẽ hình gốc H trong không gian
+        geom.segments.forEach(([a, b]) => {
+          if (isReal) {
+            drawSeg3D(a, b, w, h, 'rgba(15, 23, 42, 0.25)', 6.5, false);
+          }
+          drawSeg3D(a, b, w, h, isReal ? '#1e3a8a' : '#0f172a', 3.8, false);
+        });
+
+        geom.pts.forEach((item) => {
+          drawDot3D(item.p, w, h, 4.2, '#1d4ed8', true);
+          drawLabel3D(item.p, item.id, w, h, 7, -7, '#1e3a8a');
+        });
+      }
+
+      // 7. VẼ ĐIỂM QUÉT ĐỘNG M, TIA CHIẾU MM' VÀ HÌNH CHIẾU M'
+      const scanInfo = samplePointOnSegments(geom.segments, state.scanPct);
+      const M = scanInfo.currentPt;
+      const Mp = projectToPlane(M, u);
+
+      if (state.showScanPoint) {
+        drawSeg3D(M, Mp, w, h, '#dc2626', 2.4, true);
+        drawDot3D(M, w, h, 6.2, '#dc2626', true);
+        drawDot3D(Mp, w, h, 5.5, '#dc2626', true);
+        drawLabel3D(M, 'M', w, h, 9, -8, '#dc2626');
+        drawLabel3D(Mp, "M'", w, h, 9, 13, '#dc2626');
+      }
+
+      // Cập nhật bảng số liệu thời gian thực
+      updateMetrics(M, Mp, u);
+    }
+
+    /* ==========================================================================
+       CẬP NHẬT BẢNG SỐ LIỆU & GIAO DIỆN
+       ========================================================================== */
+    function updateMetrics(M, Mp, u) {
+      document.getElementById('valScan').textContent = `${Math.round(state.scanPct)}%`;
+      document.getElementById('valTheta').textContent = `${state.thetaDeg}°`;
+      document.getElementById('valPsi').textContent = `${state.psiDeg}°`;
+      document.getElementById('valTilt').textContent = `${state.tiltDeg}°`;
+      document.getElementById('valHeight').textContent = `${state.heightM.toFixed(1)} m`;
+
+      document.getElementById('mPointM').textContent = `(${M.x.toFixed(2)}; ${M.y.toFixed(2)}; ${M.z.toFixed(2)}) m`;
+      document.getElementById('mPointMp').textContent = `(${Mp.x.toFixed(2)}; ${Mp.y.toFixed(2)}; 0.00) m`;
+      document.getElementById('mVecU').textContent = `(${u.a.toFixed(2)}; ${u.b.toFixed(2)}; ${u.c.toFixed(2)})`;
+
+      const cotVal = state.thetaDeg === 90 ? 0 : 1 / Math.tan((state.thetaDeg * Math.PI) / 180);
+      document.getElementById('mThetaCot').textContent = `${state.thetaDeg}° • cot θ = ${cotVal.toFixed(2)}`;
+
+      // Kiểm tra trạng thái đặc biệt (suy biến thành đoạn thẳng khi mặt phẳng chứa H song song với Δ)
+      let isDegenerate = false;
+      if (state.model !== 'hoian') {
+        const t = (state.tiltDeg * Math.PI) / 180;
+        // Pháp tuyến mặt phẳng chứa H: n = (0, -sin t, cos t)
+        const dot = Math.abs(-Math.sin(t) * u.b + Math.cos(t) * u.c);
+        if (dot < 0.04) isDegenerate = true;
+      }
+
+      const statusEl = document.getElementById('mStatus');
+      const badgeEl = document.getElementById('canvasBadge');
+      badgeEl.classList.toggle('textbook', state.style === 'textbook');
+
+      const modelName = state.model === 'letterA'
+        ? 'Hình chữ "A" (SGK)'
+        : state.model === 'hoian'
+          ? 'Gánh hàng rong Hội An'
+          : 'Khung chữ nhật + đường chéo';
+
+      if (isDegenerate) {
+        statusEl.innerHTML = '<span class="status-pill pill-degen">Suy biến thành đoạn thẳng!</span>';
+        badgeEl.textContent = `${modelName} • Mặt phẳng (H) ∥ Δ ⇒ Hình chiếu suy biến thành đoạn thẳng`;
+      } else if (state.thetaDeg === 90) {
+        statusEl.innerHTML = '<span class="status-pill pill-ortho">Chiếu vuông góc (θ = 90°)</span>';
+        badgeEl.textContent = `${modelName} • Chiếu vuông góc (θ = 90°)`;
+      } else {
+        statusEl.innerHTML = '<span class="status-pill pill-oblique">Chiếu xiên (θ = ' + state.thetaDeg + '°)</span>';
+        badgeEl.textContent = `${modelName} • Chiếu xiên (θ = ${state.thetaDeg}°, ψ = ${state.psiDeg}°)`;
+      }
+    }
+
+    function syncSliders() {
+      document.getElementById('sliderScan').value = state.scanPct;
+      document.getElementById('sliderTheta').value = state.thetaDeg;
+      document.getElementById('sliderPsi').value = state.psiDeg;
+      document.getElementById('sliderTilt').value = state.tiltDeg;
+      document.getElementById('sliderHeight').value = state.heightM;
+
+      // Ẩn thanh trượt nghiêng & độ cao khi chọn Gánh hàng rong Hội An (người đứng trên mặt đường)
+      const isHoiAn = state.model === 'hoian';
+      document.getElementById('boxTilt').style.display = isHoiAn ? 'none' : 'block';
+      document.getElementById('boxHeight').style.display = isHoiAn ? 'none' : 'block';
+    }
+
+    /* ==========================================================================
+       RESIZE CANVAS SẮC NÉT VỚI DEVICEPIXELRATIO
+       ========================================================================== */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = stage.getBoundingClientRect();
+      const w = Math.max(240, Math.floor(rect.width));
+      const h = Math.max(280, Math.floor(rect.height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderScene();
+    }
+
+    /* ==========================================================================
+       XOAY CAMERA 360° & PHÓNG TO/THU NHỎ BẰNG CHUỘT / CẢM ỨNG
+       ========================================================================== */
+    function startOrbit(x, y) {
+      cam.isDragging = true;
+      cam.lastX = x;
+      cam.lastY = y;
+      canvas.classList.add('dragging');
+    }
+
+    function moveOrbit(x, y) {
+      if (!cam.isDragging) return;
+      const dx = x - cam.lastX;
+      const dy = y - cam.lastY;
+      cam.lastX = x;
+      cam.lastY = y;
+      cam.yaw -= dx * 0.008;
+      cam.pitch = Math.max(-0.2, Math.min(1.48, cam.pitch + dy * 0.008));
+      renderScene();
+    }
+
+    function endOrbit() {
+      cam.isDragging = false;
+      canvas.classList.remove('dragging');
+    }
+
+    canvas.addEventListener('mousedown', (e) => startOrbit(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveOrbit(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endOrbit);
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startOrbit(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && cam.isDragging) {
+        moveOrbit(e.touches[0].clientX, e.touches[0].clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+    window.addEventListener('touchend', endOrbit);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam.dist = Math.max(5.0, Math.min(16.0, cam.dist + e.deltaY * 0.007));
+      renderScene();
+    }, { passive: false });
+
+    /* ==========================================================================
+       VÒNG LẶP HOẠT ẢNH (QUÉT ĐIỂM M & CHUYỂN ĐỘNG MẶT TRỜI)
+       ========================================================================== */
+    let lastTs = 0;
+    function animLoop(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      let needRender = false;
+      if (state.isScanning) {
+        state.scanPct = (state.scanPct + dt * 26) % 100.5;
+        if (state.scanPct > 100) state.scanPct = 0;
+        needRender = true;
+      }
+      if (state.isSunMoving) {
+        state.sunTime += dt * 0.55;
+        // Mặt Trời đi từ sáng (θ=28°, ψ=-120°) lên trưa (θ=86°) rồi sang chiều (θ=28°, ψ=+120°)
+        const s = (Math.sin(state.sunTime) + 1) / 2; // 0 .. 1
+        state.thetaDeg = Math.round(28 + Math.sin(s * Math.PI) * 58);
+        state.psiDeg = Math.round(-120 + s * 240);
+        needRender = true;
+      }
+
+      if (needRender) {
+        syncSliders();
+        renderScene();
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    /* ==========================================================================
+       GẮN SỰ KIỆN CHO TẤT CẢ NÚT ĐIỀU KHIỂN
+       ========================================================================== */
+    function selectModel(m) {
+      state.model = m;
+      document.getElementById('btnModelA').classList.toggle('active', m === 'letterA');
+      document.getElementById('btnModelHoiAn').classList.toggle('active', m === 'hoian');
+      document.getElementById('btnModelRect').classList.toggle('active', m === 'rect');
+
+      if (m === 'letterA') {
+        state.thetaDeg = 90;
+        state.tiltDeg = 25;
+        state.heightM = 1.4;
+      } else if (m === 'hoian') {
+        state.thetaDeg = 48;
+        state.psiDeg = 38;
+      } else {
+        state.thetaDeg = 58;
+        state.psiDeg = 32;
+        state.tiltDeg = 20;
+        state.heightM = 1.3;
+      }
+      state.scanPct = 100;
+      syncSliders();
+      renderScene();
+    }
+
+    document.getElementById('btnModelA').addEventListener('click', () => selectModel('letterA'));
+    document.getElementById('btnModelHoiAn').addEventListener('click', () => selectModel('hoian'));
+    document.getElementById('btnModelRect').addEventListener('click', () => selectModel('rect'));
+
+    // Chuyển chế độ Chân thực <-> Sách giáo khoa
+    const btnModeReal = document.getElementById('btnModeReal');
+    const btnModeBook = document.getElementById('btnModeBook');
+    btnModeReal.addEventListener('click', () => {
+      state.style = 'realistic';
+      btnModeReal.classList.add('active');
+      btnModeBook.classList.remove('active');
+      renderScene();
+    });
+    btnModeBook.addEventListener('click', () => {
+      state.style = 'textbook';
+      btnModeBook.classList.add('active');
+      btnModeReal.classList.remove('active');
+      renderScene();
+    });
+
+    // Play / Pause Quét điểm M
+    const btnPlayScan = document.getElementById('btnPlayScan');
+    btnPlayScan.addEventListener('click', () => {
+      state.isScanning = !state.isScanning;
+      if (state.isScanning && state.scanPct >= 99) state.scanPct = 0;
+      btnPlayScan.textContent = state.isScanning ? '⏸ Tạm dừng quét' : '▶ Quét điểm M';
+      btnPlayScan.classList.toggle('playing', state.isScanning);
+    });
+
+    // Chuyển động Mặt Trời
+    const btnSunMove = document.getElementById('btnSunMove');
+    btnSunMove.addEventListener('click', () => {
+      state.isSunMoving = !state.isSunMoving;
+      btnSunMove.classList.toggle('active', state.isSunMoving);
+      btnSunMove.textContent = state.isSunMoving ? '⏸ Dừng Mặt Trời' : '🌅 Chuyển động Mặt Trời';
+    });
+
+    // Reset chuẩn SGK
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.isScanning = false;
+      state.isSunMoving = false;
+      btnPlayScan.textContent = '▶ Quét điểm M';
+      btnPlayScan.classList.remove('playing');
+      btnSunMove.textContent = '🌅 Chuyển động Mặt Trời';
+      btnSunMove.classList.remove('active');
+      setView('sgk');
+      selectModel('letterA');
+    });
+
+    // Góc nhìn nhanh
+    function setView(v) {
+      document.getElementById('btnViewSGK').classList.toggle('active', v === 'sgk');
+      document.getElementById('btnViewTop').classList.toggle('active', v === 'top');
+      document.getElementById('btnViewSide').classList.toggle('active', v === 'side');
+      if (v === 'sgk') {
+        cam.yaw = -0.58; cam.pitch = 0.42; cam.dist = 9.2;
+      } else if (v === 'top') {
+        cam.yaw = 0; cam.pitch = 1.46; cam.dist = 9.5;
+      } else if (v === 'side') {
+        cam.yaw = 0; cam.pitch = 0.06; cam.dist = 9.2;
+      }
+      renderScene();
+    }
+    document.getElementById('btnViewSGK').addEventListener('click', () => setView('sgk'));
+    document.getElementById('btnViewTop').addEventListener('click', () => setView('top'));
+    document.getElementById('btnViewSide').addEventListener('click', () => setView('side'));
+
+    // Sliders
+    document.getElementById('sliderScan').addEventListener('input', (e) => { state.scanPct = parseFloat(e.target.value); renderScene(); });
+    document.getElementById('sliderTheta').addEventListener('input', (e) => { state.thetaDeg = parseInt(e.target.value, 10); renderScene(); });
+    document.getElementById('sliderPsi').addEventListener('input', (e) => { state.psiDeg = parseInt(e.target.value, 10); renderScene(); });
+    document.getElementById('sliderTilt').addEventListener('input', (e) => { state.tiltDeg = parseInt(e.target.value, 10); renderScene(); });
+    document.getElementById('sliderHeight').addEventListener('input', (e) => { state.heightM = parseFloat(e.target.value); renderScene(); });
+
+    // Checkboxes
+    document.getElementById('chkScanPoint').addEventListener('change', (e) => { state.showScanPoint = e.target.checked; renderScene(); });
+    document.getElementById('chkRays').addEventListener('change', (e) => { state.showRays = e.target.checked; renderScene(); });
+    document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; renderScene(); });
+    document.getElementById('chkSun').addEventListener('change', (e) => { state.showSun = e.target.checked; renderScene(); });
+
+    // Ẩn / Hiện Lời giải
+    const btnToggleSolution = document.getElementById('btnToggleSolution');
+    const solutionWrapper = document.getElementById('solutionWrapper');
+    btnToggleSolution.addEventListener('click', () => {
+      state.solutionOpen = !state.solutionOpen;
+      solutionWrapper.classList.toggle('open', state.solutionOpen);
+      solutionWrapper.setAttribute('aria-hidden', String(!state.solutionOpen));
+      btnToggleSolution.textContent = state.solutionOpen ? '📕 Ẩn Lời giải' : '📖 Hiện Lời giải';
+      if (state.solutionOpen && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([solutionWrapper]);
+      }
+    });
+
+    // Toàn màn hình
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      setTimeout(resizeCanvas, 120);
+    });
+
+    // Thoát và đóng trình duyệt
+    const exitModal = document.getElementById('exitModal');
+    document.getElementById('btnExit').addEventListener('click', () => {
+      window.close();
+      setTimeout(() => {
+        if (!window.closed) exitModal.classList.add('show');
+      }, 150);
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => exitModal.classList.remove('show'));
+    exitModal.addEventListener('click', (e) => {
+      if (e.target === exitModal) exitModal.classList.remove('show');
+    });
+
+    // Khởi tạo ứng dụng
+    window.addEventListener('resize', resizeCanvas);
+    window.onload = () => {
+      syncSliders();
+      resizeCanvas();
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vận dụng 2: Vẽ chữ cái dạng nổi 3D bằng phép chiếu song song - Toán 11</title>
+
+  <!-- Nạp duy nhất CDN MathJax 3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: { typeset: true }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* ==========================================================================
+       BIẾN THIẾT KẾ & BỐ CỤC CHUNG (RESPONSIVE DESKTOP, MÁY CHIẾU & MOBILE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0f766e;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       1. HEADER & THANH CÔNG CỤ 4 NÚT BẮT BUỘC
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 56%, #0284c7 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.12rem, 2vw, 1.62rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .header-title .subtitle {
+      font-size: 0.88rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-hdr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .btn-hdr:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-hdr.btn-sol {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    .btn-hdr.btn-sol:hover {
+      background: #115e59;
+    }
+
+    .btn-hdr.btn-exit {
+      background: rgba(220, 38, 38, 0.88);
+      border-color: #fca5a5;
+    }
+
+    .btn-hdr.btn-exit:hover {
+      background: #b91c1c;
+    }
+
+    .problem-banner {
+      background: rgba(255, 255, 255, 0.1);
+      border-left: 4px solid #4ade80;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 9px 14px;
+      font-size: clamp(0.88rem, 1.15vw, 0.96rem);
+      color: #f1f5f9;
+    }
+
+    .tag-vd {
+      display: inline-block;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       2. THANH CHUYỂN 2 TAB MÔ PHỎNG
+       ========================================================================== */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      padding: 11px 14px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: #e0f2fe;
+      color: var(--primary-dark);
+      border-color: #7dd3fc;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.26);
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       3. BỐ CỤC CANVAS & BẢNG ĐIỀU KHIỂN
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 67%) minmax(0, 33%);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .canvas-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-topbar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .hint-pill {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .orbit-canvas {
+      cursor: grab;
+    }
+
+    .orbit-canvas.dragging {
+      cursor: grabbing;
+    }
+
+    .canvas-bottombar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      min-height: 35px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-play {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-play:hover {
+      background: #15803d;
+    }
+
+    .btn-play.playing {
+      background: #d97706;
+      border-color: #b45309;
+    }
+
+    /* Cột điều khiển bên phải */
+    .control-panel {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 4px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .sub-label {
+      font-size: 0.77rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .btn-letter {
+      padding: 8px 4px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-letter:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: var(--primary-dark);
+    }
+
+    .btn-letter.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+    }
+
+    .quad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-mini {
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-mini:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+    }
+
+    .btn-mini.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+    }
+
+    .slider-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. SECTION THÔNG SỐ, CÔNG THỨC, LỜI GIẢI & GỢI Ý SƯ PHẠM
+       ========================================================================== */
+    .section-card {
+      padding: 18px 20px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 19px;
+      background: var(--primary);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .metrics-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 54%;
+    }
+
+    .metrics-table td {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      font-size: 0.92rem;
+    }
+
+    .var-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+      list-style: none;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Section Lời giải chi tiết (Mặc định ẩn, đóng/mở mượt mà) */
+    .collapsible {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+
+    .collapsible.open {
+      grid-template-rows: 1fr;
+    }
+
+    .collapsible-inner {
+      overflow: hidden;
+    }
+
+    .solution-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .solution-card h2 {
+      color: #166534;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .solution-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.94rem;
+    }
+
+    .note-special {
+      margin-top: 12px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.91rem;
+      color: #78350f;
+    }
+
+    /* Gợi ý sư phạm dạng Accordion */
+    .pedagogy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pedagogy-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .pedagogy-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 12px 15px;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pedagogy-q:hover {
+      background: #e0f2fe;
+    }
+
+    .pedagogy-arrow {
+      font-size: 0.8rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .pedagogy-item.open .pedagogy-arrow {
+      transform: rotate(180deg);
+    }
+
+    .pedagogy-a {
+      display: none;
+      padding: 10px 15px 13px 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+
+    .pedagogy-item.open .pedagogy-a {
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. FOOTER BẮT BUỘC & MODAL ĐÓNG TAB
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 15px 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .workspace-grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        height: 410px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        padding: 10px;
+      }
+      .tabs-bar {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        height: 330px;
+      }
+      .var-list {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. HEADER & THANH CÔNG CỤ 4 NÚT BẮT BUỘC -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>VẬN DỤNG 2: VẼ CHỮ CÁI DẠNG NỔI 3D BẰNG PHÉP CHIẾU SONG SONG</h1>
+          <div class="subtitle">Toán 11 &ndash; Kết nối tri thức với cuộc sống &bull; Chương IV, Bài 14: Phép chiếu song song</div>
+        </div>
+
+        <div class="header-toolbar">
+          <div class="segmented" role="group" aria-label="Chế độ hiển thị">
+            <button id="btnStyleBook" class="seg-btn active" type="button">📘 Sách giáo khoa</button>
+            <button id="btnStyleReal" class="seg-btn" type="button">✨ Chân thực</button>
+          </div>
+          <button id="btnToggleSolution" class="btn-hdr btn-sol" type="button">📖 Lời giải (Ẩn/Hiện)</button>
+          <button id="btnFullscreen" class="btn-hdr" type="button">⛶ Toàn màn hình</button>
+          <button id="btnExit" class="btn-hdr btn-exit" type="button">✖ Thoát và đóng trình duyệt</button>
+        </div>
+      </div>
+
+      <div class="problem-banner">
+        <span class="tag-vd">Vận dụng 2</span>
+        &ldquo;Phép chiếu song song có thể được sử dụng để vẽ dạng nổi (hay dạng 3D) của chữ cái như trong hình dưới đây. Theo phương pháp đó hãy vẽ dạng nổi của một số chữ cái quen thuộc như <strong>L, N, T, ...</strong>&rdquo;
+      </div>
+    </header>
+
+    <!-- 2. THANH CHUYỂN 2 TAB MÔ PHỎNG CHUYÊN SÂU -->
+    <nav class="tabs-bar" role="tablist" aria-label="Chọn tab mô phỏng">
+      <button id="btnTab1" class="tab-btn active" type="button">
+        1. Quy trình 3 bước vẽ trên lưới ô vuông (Chuẩn SGK)
+      </button>
+      <button id="btnTab2" class="tab-btn" type="button">
+        2. Khám phá 3D thực thụ (Phép chiếu song song khối lăng trụ chữ)
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         TAB 1: QUY TRÌNH 3 BƯỚC VẼ TRÊN LƯỚI Ô VUÔNG (CHUẨN SGK)
+         ======================================================================== -->
+    <section id="paneTab1" class="tab-pane active" aria-label="Tab 1: Quy trình 3 bước">
+      <div class="workspace-grid">
+        <!-- Khung Canvas Tab 1 -->
+        <div class="card canvas-card">
+          <div class="canvas-topbar">
+            <span class="canvas-title" id="t1CanvasTitle">Quy trình 3 bước vẽ chữ nổi E trên lưới ô vuông (SGK)</span>
+            <span class="hint-pill" id="t1CanvasHint">Xem cả 3 bước song song</span>
+          </div>
+
+          <div class="canvas-stage" id="t1Stage">
+            <canvas id="t1Canvas"></canvas>
+          </div>
+
+          <div class="canvas-bottombar">
+            <div class="btn-group">
+              <button id="btnLayoutAll3" class="btn active" type="button">Xem cả 3 bước (Giống SGK)</button>
+              <button id="btnLayoutSingle" class="btn" type="button">Phóng to thực hành từng bước</button>
+            </div>
+
+            <div class="btn-group" id="singleStepControls" style="display: none;">
+              <button id="btnStep1" class="btn" type="button">Bước 1</button>
+              <button id="btnStep2" class="btn" type="button">Bước 2</button>
+              <button id="btnStep3" class="btn active" type="button">Bước 3</button>
+              <button id="btnT1Play" class="btn btn-play" type="button">▶ Play</button>
+              <button id="btnT1Reset" class="btn" type="button">↺ Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng điều khiển Tab 1 -->
+        <aside class="card control-panel">
+          <h2 class="panel-title">Điều khiển chữ cái &amp; Vector chiếu $\vec{u}$</h2>
+
+          <div>
+            <div class="sub-label">Chọn chữ cái (E là mẫu SGK)</div>
+            <div class="letter-grid" id="letterGrid1">
+              <button class="btn-letter active" data-letter="E" type="button">E</button>
+              <button class="btn-letter" data-letter="L" type="button">L</button>
+              <button class="btn-letter" data-letter="N" type="button">N</button>
+              <button class="btn-letter" data-letter="T" type="button">T</button>
+              <button class="btn-letter" data-letter="H" type="button">H</button>
+              <button class="btn-letter" data-letter="F" type="button">F</button>
+              <button class="btn-letter" data-letter="Z" type="button">Z</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="sub-label">4 góc chiếu phổ biến của $\vec{u} = (\Delta x;\, \Delta y)$</div>
+            <div class="quad-grid">
+              <button id="btnQBL" class="btn-mini active" type="button">↙ Trái-Dưới (-1, -1)</button>
+              <button id="btnQBR" class="btn-mini" type="button">↘ Phải-Dưới (1, -1)</button>
+              <button id="btnQTR" class="btn-mini" type="button">↗ Phải-Trên (1, 1)</button>
+              <button id="btnQTL" class="btn-mini" type="button">↖ Trái-Trên (-1, 1)</button>
+            </div>
+          </div>
+
+          <div class="slider-stack">
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderDx">Thành phần ngang $\Delta x$ (ô)</label>
+                <span class="slider-val" id="valDx">-1.0</span>
+              </div>
+              <input type="range" id="sliderDx" min="-2.5" max="2.5" step="0.5" value="-1.0" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderDy">Thành phần dọc $\Delta y$ (ô)</label>
+                <span class="slider-val" id="valDy">-1.0</span>
+              </div>
+              <input type="range" id="sliderDy" min="-2.5" max="2.5" step="0.5" value="-1.0" />
+            </div>
+
+            <div class="slider-box" id="progressSliderBox" style="display: none;">
+              <div class="slider-top">
+                <label for="sliderProg">Tiến trình vẽ nét bút ($0\% \to 100\%$)</label>
+                <span class="slider-val" id="valProg">100%</span>
+              </div>
+              <input type="range" id="sliderProg" min="0" max="100" step="1" value="100" />
+            </div>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="check-item">
+              <input type="checkbox" id="chkHidden" />
+              <span>Hiện nét khuất (nét đứt &ndash; dạng lăng trụ đứng)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkLabels" />
+              <span>Hiện tên đỉnh $A, B, \dots$ &amp; Vector $\vec{u}$</span>
+            </label>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         TAB 2: KHÁM PHÁ 3D THỰC THỤ (KHỐI LĂNG TRỤ CHỮ CÁI)
+         ======================================================================== -->
+    <section id="paneTab2" class="tab-pane" aria-label="Tab 2: Khám phá 3D">
+      <div class="workspace-grid">
+        <!-- Khung Canvas 3D Tab 2 -->
+        <div class="card canvas-card">
+          <div class="canvas-topbar">
+            <span class="canvas-title">Khối lăng trụ đứng 3D của chữ cái &amp; Phép chiếu song song lên $(\alpha)$</span>
+            <span class="hint-pill">🖱️ Kéo xoay 360° &bull; Cuộn phóng to/thu nhỏ</span>
+          </div>
+
+          <div class="canvas-stage" id="t2Stage">
+            <canvas id="t2Canvas" class="orbit-canvas"></canvas>
+          </div>
+
+          <div class="canvas-bottombar">
+            <div class="btn-group">
+              <button id="btnT2AutoRot" class="btn btn-play" type="button">▶ Tự động xoay</button>
+              <button id="btnT2SGKView" class="btn active" type="button">📐 Góc nhìn chuẩn SGK</button>
+              <button id="btnT2Reset" class="btn" type="button">↺ Đặt lại 3D</button>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">
+              Bản chất: Chữ nổi 3D trên giấy chính là <strong>hình chiếu song song</strong> của khối lăng trụ chữ cái!
+            </span>
+          </div>
+        </div>
+
+        <!-- Bảng điều khiển Tab 2 -->
+        <aside class="card control-panel">
+          <h2 class="panel-title">Điều khiển khối lăng trụ 3D</h2>
+
+          <div>
+            <div class="sub-label">Chọn chữ cái 3D</div>
+            <div class="letter-grid" id="letterGrid2">
+              <button class="btn-letter active" data-letter="E" type="button">E</button>
+              <button class="btn-letter" data-letter="L" type="button">L</button>
+              <button class="btn-letter" data-letter="N" type="button">N</button>
+              <button class="btn-letter" data-letter="T" type="button">T</button>
+              <button class="btn-letter" data-letter="H" type="button">H</button>
+              <button class="btn-letter" data-letter="F" type="button">F</button>
+              <button class="btn-letter" data-letter="Z" type="button">Z</button>
+            </div>
+          </div>
+
+          <div class="slider-stack">
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderThick">Độ dày chữ nổi $h$ (ô)</label>
+                <span class="slider-val" id="valThick">1.5</span>
+              </div>
+              <input type="range" id="sliderThick" min="0.4" max="3.0" step="0.1" value="1.5" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderYaw">Góc xoay ngang $\theta$</label>
+                <span class="slider-val" id="valYaw">-28°</span>
+              </div>
+              <input type="range" id="sliderYaw" min="-180" max="180" step="1" value="-28" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <label for="sliderPitch">Góc nghiêng $\phi$</label>
+                <span class="slider-val" id="valPitch">22°</span>
+              </div>
+              <input type="range" id="sliderPitch" min="-75" max="75" step="1" value="22" />
+            </div>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="check-item">
+              <input type="checkbox" id="chkShowPlane" checked />
+              <span>Hiện mặt phẳng chiếu $(\alpha)$ &amp; tia chiếu $\Delta$</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk3DWire" />
+              <span>Hiện khung dây (thấy rõ các cạnh khuất bên trong)</span>
+            </label>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         3. SECTION THÔNG SỐ, CÔNG THỨC & Ý NGHĨA ĐẠI LƯỢNG
+         ======================================================================== -->
+    <section class="info-grid" aria-label="Thông số và công thức toán học">
+      <div class="card section-card">
+        <h2 class="section-title">Bảng thông số thời gian thực</h2>
+        <table class="metrics-table">
+          <tbody>
+            <tr>
+              <th>Chữ cái đang chọn</th>
+              <td id="mLetter">Chữ E (Mẫu SGK)</td>
+            </tr>
+            <tr>
+              <th>Vector chiếu $\vec{u} = (\Delta x;\, \Delta y)$</th>
+              <td id="mVecU">(-1.0; -1.0) ô lưới</td>
+            </tr>
+            <tr>
+              <th>Độ dài cạnh bên chiếu $L = \sqrt{\Delta x^2 + \Delta y^2}$</th>
+              <td id="mLenL">1.41 ô lưới</td>
+            </tr>
+            <tr>
+              <th>Góc nghiêng phương chiếu $\alpha$</th>
+              <td id="mAngleAlpha">-135.0°</td>
+            </tr>
+            <tr>
+              <th>Số đỉnh mặt trước $n$</th>
+              <td id="mVertCount">12 đỉnh</td>
+            </tr>
+            <tr>
+              <th>Số mặt bên hình bình hành</th>
+              <td id="mFaceCount">12 mặt bên</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card section-card">
+        <h2 class="section-title">Công thức &amp; Ý nghĩa các đại lượng</h2>
+        <div class="formula-box">
+          <p><strong>1. Phép tịnh tiến đỉnh mặt trước sang mặt sau theo phương chiếu $\vec{u}$:</strong></p>
+          $$\overrightarrow{AA'} = \overrightarrow{BB'} = \dots = \overrightarrow{P_i P'_i} = \vec{u} = (\Delta x;\, \Delta y)$$
+          <p style="margin-top: 6px;"><strong>2. Tính chất bảo toàn của phép chiếu song song (tứ giác $ABB'A'$ là hình bình hành):</strong></p>
+          $$A'B' \parallel AB \quad \text{và} \quad A'B' = AB$$
+        </div>
+        <ul class="var-list">
+          <li><strong>$P_i(x_i;\, y_i)$:</strong> Tọa độ đỉnh thứ $i$ của mặt trước trên lưới ô vuông.</li>
+          <li><strong>$P'_i(x_i + \Delta x;\, y_i + \Delta y)$:</strong> Ảnh của $P_i$ thuộc mặt sau.</li>
+          <li><strong>$\vec{u} = (\Delta x;\, \Delta y)$:</strong> Vector phương chiếu tạo chiều sâu nổi 3D.</li>
+          <li><strong>$L = \sqrt{\Delta x^2 + \Delta y^2}$:</strong> Độ dài mỗi cạnh bên chiếu trên giấy.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. SECTION LỜI GIẢI CHI TIẾT (MẶC ĐỊNH ẨN)
+         ======================================================================== -->
+    <div id="solutionWrapper" class="collapsible" aria-hidden="true">
+      <div class="collapsible-inner">
+        <section class="solution-card">
+          <h2>📖 Lời giải chi tiết Vận dụng 2 (SGK Toán 11 &ndash; Kết nối tri thức)</h2>
+          <ol class="solution-list">
+            <li>
+              <strong>Nguyên lý toán học:</strong>
+              Một chữ cái dạng nổi 3D thực chất là một <strong>hình lăng trụ đứng</strong> có hai đáy là hai hình chữ cái giống hệt nhau nằm trong hai mặt phẳng song song. Khi thực hiện <em>phép chiếu song song</em> khối lăng trụ đó lên mặt phẳng song song với mặt đáy:
+              <br/>&ndash; Mặt trước giữ nguyên hình dạng và kích thước;
+              <br/>&ndash; Các cạnh bên được biểu diễn bởi các đoạn thẳng <strong>song song và bằng nhau</strong> (cùng bằng vector $\vec{u} = (\Delta x; \Delta y)$);
+              <br/>&ndash; Mỗi cạnh của mặt sau song song và bằng cạnh tương ứng của mặt trước (vì mỗi mặt bên là một <strong>hình bình hành</strong>).
+            </li>
+            <li>
+              <strong>Quy trình 3 bước vẽ trên lưới ô vuông (Áp dụng cho E, L, N, T):</strong>
+              <br/>&ndash; <strong>Bước 1:</strong> Vẽ mặt trước 2D của chữ cái lên lưới ô vuông.
+              <br/>&ndash; <strong>Bước 2:</strong> Từ các đỉnh nhìn thấy của mặt trước, kẻ các đoạn thẳng song song và cùng bằng vector $\vec{u}$ (ví dụ: sang trái 1 ô, xuống dưới 1 ô: $\vec{u} = (-1; -1)$). Các đoạn bị mặt trước che khuất thì không vẽ (hoặc vẽ nét đứt nếu muốn thấy cấu trúc lăng trụ).
+              <br/>&ndash; <strong>Bước 3:</strong> Nối các điểm đầu mút vừa tìm được bằng các đoạn thẳng song song và bằng cạnh tương ứng của mặt trước để tạo thành mặt sau và các mặt bên, hoàn thiện chữ nổi 3D.
+            </li>
+          </ol>
+
+          <div class="note-special">
+            <strong>💡 Lưu ý quan trọng khi vẽ chữ L, N, T:</strong><br/>
+            &bull; <strong>Chữ L:</strong> Dễ nhất (6 đỉnh), chỉ cần kẻ 3 đoạn chiếu ở các góc ngoài bên trái và đáy dưới rồi nối 2 cạnh đáy/cạnh đứng song song.<br/>
+            &bull; <strong>Chữ N:</strong> Chú ý <strong>cạnh xiên</strong> ở giữa! Cạnh xiên của mặt sau phải được kẻ <strong>song song và bằng đúng cạnh xiên của mặt trước</strong> (nhờ tính chất bảo toàn song song).<br/>
+            &bull; <strong>Chữ T:</strong> Chú ý phần <strong>gờ ngang phía dưới mũ chữ T</strong> (cả bên trái và bên phải thân chữ): mặt dưới của mũ chữ T tạo thành 2 mặt bên hình bình hành lộ ra rõ rệt khi chiếu theo hướng xuống dưới ($\Delta y < 0$).
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         5. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN (4 CÂU HỎI GỢI MỞ)
+         ======================================================================== -->
+    <section class="card section-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2 class="section-title">Gợi ý sư phạm &amp; 4 câu hỏi tương tác trên lớp</h2>
+      <div class="pedagogy-list">
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>1. Tại sao ở Bước 2 của hình mẫu chữ E (SGK), ta chỉ kẻ 3 đoạn thẳng xiên ở phía ngoài mà không kẻ từ tất cả 12 đỉnh?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Vì 9 đoạn còn lại nằm ở phía sau và bị chính mặt trước (đặc) của chữ E che khuất. Giáo viên có thể tích vào hộp kiểm <strong>"Hiện nét khuất (nét đứt)"</strong> để học sinh thấy toàn bộ 12 cạnh bên đều song song và bằng nhau như một hình lăng trụ đứng.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>2. Trong Bước 3, mỗi mặt bên tạo độ dày của chữ nổi là hình gì? Tính chất nào của phép chiếu song song đảm bảo điều đó?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Mỗi mặt bên là một <strong>hình bình hành</strong> $ABB'A'$ vì $AA' \parallel BB'$ và $AA' = BB'$. Điều này xuất phát từ tính chất: phép chiếu song song biến hai đường thẳng song song thành hai đường thẳng song song và giữ nguyên tỉ số độ dài trên các đường song song.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>3. Khi đổi vector chiếu từ $\vec{u} = (-1; -1)$ sang $\vec{u} = (1; 1)$, hình ảnh chữ nổi thay đổi như thế nào?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Hướng nhìn chữ nổi đổi từ "nhìn từ phía dưới-trái" sang "nhìn từ phía trên-phải" (lộ ra mặt trên và mặt bên phải thay vì mặt dưới và mặt bên trái). Hãy bấm 4 nút góc chiếu nhanh để học sinh quan sát trực tiếp.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>4. Khi vẽ chữ N dạng nổi, học sinh thường hay vẽ sai ở vị trí nào nhất? Làm sao để vẽ chính xác?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Học sinh dễ vẽ sai độ nghiêng của cạnh xiên phía sau. Cách vẽ chuẩn là xác định tọa độ đỉnh mặt sau bằng cách tịnh tiến theo đúng vector $\vec{u} = (\Delta x; \Delta y)$ rồi nối thẳng hai đỉnh tương ứng để đảm bảo cạnh xiên sau song song tuyệt đối với cạnh xiên trước.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         6. FOOTER BẮT BUỘC
+         ======================================================================== -->
+    <footer class="app-footer">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </footer>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN ĐÓNG TAB (KHÔNG DÙNG ALERT/CONFIRM) -->
+  <div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Đóng tab trình duyệt</h3>
+      <p>
+        Trình duyệt đã chặn lệnh tự đóng tab vì lý do bảo mật.<br />
+        Thầy/Cô vui lòng nhấn <span class="kbd">Ctrl</span> + <span class="kbd">W</span> (hoặc <span class="kbd">⌘</span> + <span class="kbd">W</span> trên macOS) hoặc bấm dấu <strong>✕</strong> trên thanh tab.
+      </p>
+      <button id="btnCloseModal" class="btn active" type="button" style="padding: 8px 20px;">Đã hiểu</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DỮ LIỆU TỌA ĐỘ NGUYÊN CHUẨN XÁC CỦA 7 CHỮ CÁI (HỆ TỌA ĐỘ LƯỚI Oy HƯỚNG LÊN)
+       ========================================================================== */
+    const LETTERS = {
+      E: {
+        name: 'Chữ E (Mẫu SGK)',
+        w: 4, h: 7,
+        pts: [[0,0],[4,0],[4,1],[1,1],[1,3],[3,3],[3,4],[1,4],[1,6],[4,6],[4,7],[0,7]]
+      },
+      L: {
+        name: 'Chữ L',
+        w: 4, h: 7,
+        pts: [[0,0],[4,0],[4,1],[1,1],[1,7],[0,7]]
+      },
+      T: {
+        name: 'Chữ T',
+        w: 5, h: 7,
+        pts: [[2,0],[3,0],[3,6],[5,6],[5,7],[0,7],[0,6],[2,6]]
+      },
+      N: {
+        name: 'Chữ N',
+        w: 5, h: 7,
+        pts: [[0,0],[1,0],[1,5],[4,0],[5,0],[5,7],[4,7],[4,2],[1,7],[0,7]]
+      },
+      H: {
+        name: 'Chữ H',
+        w: 5, h: 7,
+        pts: [[0,0],[1,0],[1,3],[4,3],[4,0],[5,0],[5,7],[4,7],[4,4],[1,4],[1,7],[0,7]]
+      },
+      F: {
+        name: 'Chữ F',
+        w: 4, h: 7,
+        pts: [[0,0],[1,0],[1,3],[3,3],[3,4],[1,4],[1,6],[4,6],[4,7],[0,7]]
+      },
+      Z: {
+        name: 'Chữ Z',
+        w: 5, h: 7,
+        pts: [[0,0],[5,0],[5,1],[2,1],[5,6],[5,7],[0,7],[0,6],[3,6],[0,1]]
+      }
+    };
+
+    const VERTEX_LETTERS = 'ABCDEFGHIJKLMN'.split('');
+
+    /* ==========================================================================
+       TRẠNG THÁI ỨNG DỤNG
+       ========================================================================== */
+    const state = {
+      activeTab: 1,          // 1 | 2
+      style: 'textbook',     // 'textbook' | 'realistic'
+      letter: 'E',
+      solutionOpen: false,
+
+      // Tab 1
+      layout: 'all3',        // 'all3' | 'single'
+      step: 3,               // 1 | 2 | 3 (khi layout === 'single')
+      dx: -1.0,
+      dy: -1.0,
+      progress: 100,         // 0 .. 100
+      showHidden: false,
+      showLabels: false,
+      t1Playing: false,
+
+      // Kéo thả đầu mũi tên vector u trên Tab 1 (chế độ single)
+      draggingVec: false,
+      vecHandlePx: null,     // { x, y, originX, originY, cell }
+
+      // Tab 2 (Khối lăng trụ 3D)
+      thick: 1.5,
+      yawDeg: -28,
+      pitchDeg: 22,
+      zoom3D: 1.0,
+      showPlane3D: true,
+      wire3D: false,
+      autoRot3D: false,
+      dragging3D: false,
+      lastX3D: 0,
+      lastY3D: 0
+    };
+
+    const t1Canvas = document.getElementById('t1Canvas');
+    const t2Canvas = document.getElementById('t2Canvas');
+    const t1Ctx = t1Canvas.getContext('2d');
+    const t2Ctx = t2Canvas.getContext('2d');
+    const t1Stage = document.getElementById('t1Stage');
+    const t2Stage = document.getElementById('t2Stage');
+
+    /* ==========================================================================
+       TIỆN ÍCH HÌNH HỌC ĐA GIÁC (HƯỚNG CCW & PHÁP TUYẾN NGOÀI)
+       ========================================================================== */
+    function signedArea(pts) {
+      let s = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[(i + 1) % pts.length];
+        s += x1 * y2 - x2 * y1;
+      }
+      return s * 0.5;
+    }
+
+    // Đảm bảo đa giác luôn theo chiều ngược chiều kim đồng hồ (CCW trong hệ Oy hướng lên)
+    function getCCWPoints(letterKey) {
+      const raw = LETTERS[letterKey].pts;
+      return signedArea(raw) >= 0 ? raw : [...raw].reverse();
+    }
+
+    /* ==========================================================================
+       TAB 1: VẼ MỘT BƯỚC CHỮ NỔI 3D VỚI PAINTER'S ALGORITHM CHUẨN ĐA GIÁC LÕM
+       ========================================================================== */
+    function drawExtrudedStep(ctx, pts, toPx, stepNum, prog01, dx, dy, isReal, showHidden, showLabels, isSingle) {
+      const n = pts.length;
+      const frontPx = pts.map(([x, y]) => toPx(x, y));
+
+      // Tính tỷ lệ tiến trình từng giai đoạn
+      let rayRatio = 0;
+      let backRatio = 0;
+      if (stepNum === 1) {
+        rayRatio = 0; backRatio = 0;
+      } else if (stepNum === 2) {
+        rayRatio = prog01; backRatio = 0;
+      } else {
+        rayRatio = isSingle ? Math.min(1, prog01 * 2) : 1;
+        backRatio = isSingle ? Math.max(0, (prog01 - 0.5) * 2) : 1;
+      }
+
+      const backPx = pts.map(([x, y]) => toPx(x + dx * rayRatio, y + dy * rayRatio));
+
+      const strokeCol = isReal ? '#0c4a6e' : '#0284c7';
+      const frontFill = isReal ? '#38bdf8' : '#e0f2fe';
+
+      // 1. Ở chế độ Chân thực + Bước 3: Đổ bóng mềm lên nền phía sau
+      if (isReal && stepNum === 3 && backRatio > 0.2) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+        ctx.beginPath();
+        const shOx = dx * 0.35, shOy = dy * 0.35;
+        pts.forEach(([x, y], i) => {
+          const p = toPx(x + dx + shOx, y + dy + shOy);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. BƯỚC 2: Vẽ tất cả các đoạn P_i P'_i trước -> sau đó tô đè mặt trước lên trên cùng
+      if (stepNum === 2 && rayRatio > 0.001) {
+        ctx.save();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2.0;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.moveTo(frontPx[i].x, frontPx[i].y);
+          ctx.lineTo(backPx[i].x, backPx[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 3. BƯỚC 3: PAINTER'S ALGORITHM CHUẨN CHO ĐA GIÁC LÕM
+      if (stepNum === 3) {
+        // 3a. Vẽ mặt sau P' trước (nếu backRatio > 0)
+        if (backRatio > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          backPx.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = isReal ? '#0369a1' : '#ffffff';
+          ctx.fill();
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = 1.9;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3b. Sắp xếp các mặt bên hình bình hành Q_i = (P_i, P_{i+1}, P'_{i+1}, P'_i)
+        // theo khoảng cách chiếu ngược chiều vector u (từ xa đến gần: tích vô hướng với u giảm dần)
+        const quads = [];
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n;
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[j];
+          // Pháp tuyến ngoài của cạnh (CCW): (dy_e, -dx_e)
+          const ex = x2 - x1, ey = y2 - y1;
+          const elen = Math.hypot(ex, ey) || 1;
+          const nx = ey / elen, ny = -ex / elen;
+          // Tâm cạnh trên mặt trước
+          const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+          // Khoảng cách dọc theo hướng u: mặt nào có mx*dx + my*dy lớn hơn nằm xa hơn theo chiều u
+          const depthScore = mx * dx + my * dy;
+          quads.push({ i, j, nx, ny, depthScore });
+        }
+        quads.sort((a, b) => b.depthScore - a.depthScore);
+
+        // Vẽ từng mặt bên từ xa đến gần
+        quads.forEach(({ i, j, nx, ny }) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(frontPx[i].x, frontPx[i].y);
+          ctx.lineTo(frontPx[j].x, frontPx[j].y);
+          ctx.lineTo(backPx[j].x, backPx[j].y);
+          ctx.lineTo(backPx[i].x, backPx[i].y);
+          ctx.closePath();
+
+          if (isReal) {
+            // Chiếu sáng mặt bên theo góc pháp tuyến (ánh sáng từ góc trên-phải)
+            const lit = Math.max(0.28, Math.min(1, 0.58 + 0.42 * (nx * 0.65 + ny * 0.76)));
+            const r = Math.round(14 * lit + 8);
+            const g = Math.round(135 * lit + 20);
+            const b = Math.round(215 * lit + 25);
+            ctx.fillStyle = `rgb(${r},${g},${b})`;
+          } else {
+            ctx.fillStyle = '#ffffff';
+          }
+          ctx.fill();
+
+          if (backRatio > 0.01) {
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1.9;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      // 4. VẼ MẶT TRƯỚC P LÊN TRÊN CÙNG (MÀU ĐỤC -> TỰ ĐỘNG ẨN ĐÚNG CÁC NÉT KHUẤT!)
+      ctx.save();
+      ctx.beginPath();
+      frontPx.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+
+      if (isReal) {
+        const minY = Math.min(...frontPx.map((p) => p.y));
+        const maxY = Math.max(...frontPx.map((p) => p.y));
+        const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(0.5, '#38bdf8');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = frontFill;
+      }
+      ctx.fill();
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. NẾU BẬT "HIỆN NÉT KHUẤT (NÉT ĐỨT)": VẼ LẠI CÁC CẠNH KHUẤT BẰNG NÉT ĐỨT MỎNG ĐÈ LÊN
+      if (showHidden && stepNum >= 2 && rayRatio > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = isReal ? 'rgba(255, 255, 255, 0.55)' : 'rgba(2, 132, 199, 0.45)';
+        ctx.lineWidth = 1.25;
+        ctx.setLineDash([5, 4]);
+        for (let i = 0; i < n; i++) {
+          ctx.beginPath();
+          ctx.moveTo(frontPx[i].x, frontPx[i].y);
+          ctx.lineTo(backPx[i].x, backPx[i].y);
+          ctx.stroke();
+        }
+        if (stepNum === 3 && backRatio > 0.01) {
+          ctx.beginPath();
+          backPx.forEach((p, i) => {
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6. NẾU BẬT "HIỆN TÊN ĐỈNH & VECTOR u"
+      if (showLabels) {
+        ctx.save();
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        for (let i = 0; i < n; i++) {
+          const lbl = VERTEX_LETTERS[i % VERTEX_LETTERS.length];
+          ctx.fillStyle = isReal ? '#0f172a' : '#0369a1';
+          ctx.fillText(lbl, frontPx[i].x + 4, frontPx[i].y - 4);
+          if (stepNum >= 2 && rayRatio > 0.8) {
+            ctx.fillStyle = '#dc2626';
+            ctx.fillText(lbl + "'", backPx[i].x - 14, backPx[i].y + 13);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawVectorArrow(ctx, x1, y1, x2, y2, label = 'u⃗') {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = '#dc2626';
+      ctx.fillStyle = '#dc2626';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const head = 10;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+
+      // Điểm kéo tròn ở đầu mũi tên
+      ctx.beginPath();
+      ctx.arc(x2, y2, 6, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = 'bold 14px "Segoe UI", sans-serif';
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText(label, (x1 + x2) * 0.5 + 8, (y1 + y2) * 0.5 - 6);
+      ctx.restore();
+    }
+
+    function renderTab1() {
+      const w = t1Canvas.clientWidth;
+      const h = t1Canvas.clientHeight;
+      const ctx = t1Ctx;
+      const isReal = state.style === 'realistic';
+      const data = LETTERS[state.letter];
+      const pts = getCCWPoints(state.letter);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. NỀN CANVAS
+      if (isReal) {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#e2e8f0');
+        bg.addColorStop(0.55, '#f8fafc');
+        bg.addColorStop(1, '#cbd5e1');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      state.vecHandlePx = null;
+
+      if (state.layout === 'all3') {
+        // BỐ CỤC 3 BƯỚC SONG SONG TRÊN CÙNG MỘT LƯỚI Ô VUÔNG RỘNG (GIỐNG HÌNH SGK)
+        const gap = Math.max(2.6, Math.abs(state.dx) + 1.8);
+        const totalCols = data.w * 3 + gap * 2 + 4;
+        const totalRows = data.h + Math.abs(state.dy) + 3.2;
+
+        const cell = Math.min((w - 36) / totalCols, (h - 56) / totalRows);
+        const gridW = totalCols * cell;
+        const gridH = totalRows * cell;
+        const ox = (w - gridW) * 0.5;
+        const oy = (h - gridH) * 0.5 + 6;
+
+        // Vẽ lưới ô vuông mờ chuẩn SGK
+        ctx.save();
+        ctx.strokeStyle = isReal ? 'rgba(100, 116, 139, 0.16)' : '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let c = 0; c <= Math.ceil(totalCols); c++) {
+          const px = ox + c * cell;
+          ctx.beginPath(); ctx.moveTo(px, oy); ctx.lineTo(px, oy + gridH); ctx.stroke();
+        }
+        for (let r = 0; r <= Math.ceil(totalRows); r++) {
+          const py = oy + r * cell;
+          ctx.beginPath(); ctx.moveTo(ox, py); ctx.lineTo(ox + gridW, py); ctx.stroke();
+        }
+        ctx.restore();
+
+        const baseRowY = oy + (totalRows - 1.5 - Math.max(0, -state.dy)) * cell;
+        const startCol0 = 1.8 + Math.max(0, -state.dx);
+
+        [1, 2, 3].forEach((stepNum, idx) => {
+          const colShift = startCol0 + idx * (data.w + gap);
+          const toPx = (gx, gy) => ({
+            x: ox + (colShift + gx) * cell,
+            y: baseRowY - gy * cell
+          });
+          drawExtrudedStep(ctx, pts, toPx, stepNum, 1, state.dx, state.dy, isReal, state.showHidden, state.showLabels, false);
+
+          // Nhãn Bước 1, Bước 2, Bước 3
+          const centerX = ox + (colShift + data.w * 0.5) * cell;
+          ctx.save();
+          ctx.font = 'bold 13px "Segoe UI", sans-serif';
+          ctx.fillStyle = '#0369a1';
+          ctx.textAlign = 'center';
+          const stepTitle = stepNum === 1 ? 'Bước 1: Vẽ mặt trước' : stepNum === 2 ? 'Bước 2: Kẻ đoạn song song' : 'Bước 3: Nối mặt sau (3D)';
+          ctx.fillText(stepTitle, centerX, oy + gridH + 18);
+          ctx.restore();
+        });
+      } else {
+        // BỐ CỤC PHÓNG TO THỰC HÀNH TỪNG BƯỚC + HỆ TRỤC LƯỚI + KÉO THẢ VECTOR u
+        const padCols = Math.max(3.5, Math.abs(state.dx) + 2.5);
+        const padRows = Math.max(2.5, Math.abs(state.dy) + 2.0);
+        const totalCols = data.w + padCols * 2;
+        const totalRows = data.h + padRows * 2;
+
+        const cell = Math.min((w - 60) / totalCols, (h - 60) / totalRows);
+        const originX = w * 0.5 - (data.w * 0.5) * cell;
+        const originY = h * 0.5 + (data.h * 0.5) * cell;
+
+        const toPx = (gx, gy) => ({
+          x: originX + gx * cell,
+          y: originY - gy * cell
+        });
+
+        // Vẽ lưới ô vuông & đánh số hệ trục
+        const minC = Math.floor(-originX / cell) - 1;
+        const maxC = Math.ceil((w - originX) / cell) + 1;
+        const minR = Math.floor((originY - h) / cell) - 1;
+        const maxR = Math.ceil(originY / cell) + 1;
+
+        ctx.save();
+        ctx.strokeStyle = isReal ? 'rgba(100, 116, 139, 0.18)' : '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let c = minC; c <= maxC; c++) {
+          const px = originX + c * cell;
+          ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+        }
+        for (let r = minR; r <= maxR; r++) {
+          const py = originY - r * cell;
+          ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+        }
+
+        // Trục tọa độ Ox, Oy mờ có đánh số
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(w, originY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, h); ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px "Segoe UI", sans-serif';
+        for (let c = -3; c <= data.w + 3; c++) {
+          if (c === 0) continue;
+          ctx.fillText(String(c), originX + c * cell - 3, originY + 14);
+        }
+        for (let r = -2; r <= data.h + 1; r++) {
+          if (r === 0) continue;
+          ctx.fillText(String(r), originX - 18, originY - r * cell + 4);
+        }
+        ctx.restore();
+
+        drawExtrudedStep(ctx, pts, toPx, state.step, state.progress / 100, state.dx, state.dy, isReal, state.showHidden, state.showLabels, true);
+
+        // Vẽ vector u có thể kéo thả trực tiếp tại góc trên-trái chữ cái (0, h)
+        const vOrig = toPx(0, data.h);
+        const vEnd = toPx(state.dx, data.h + state.dy);
+        if (state.showLabels || state.layout === 'single') {
+          drawVectorArrow(ctx, vOrig.x, vOrig.y, vEnd.x, vEnd.y, `u⃗(${state.dx.toFixed(1)}; ${state.dy.toFixed(1)})`);
+          state.vecHandlePx = { x: vEnd.x, y: vEnd.y, originX: vOrig.x, originY: vOrig.y, cell };
+        }
+      }
+    }
+
+    /* ==========================================================================
+       TAB 2: KHÁM PHÁ 3D THỰC THỤ (KHỐI LĂNG TRỤ ĐỨNG CHỮ CÁI)
+       ========================================================================== */
+    function project3D(pt, w, h) {
+      const yaw = (state.yawDeg * Math.PI) / 180;
+      const pitch = (state.pitchDeg * Math.PI) / 180;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+      // Xoay quanh trục Y (yaw) rồi quanh trục X (pitch)
+      const x1 = pt.x * cy + pt.z * sy;
+      const z1 = -pt.x * sy + pt.z * cy;
+      const y2 = pt.y * cp - z1 * sp;
+      const z2 = pt.y * sp + z1 * cp;
+
+      const dist = 16.5;
+      const depth = dist - z2;
+      const scale = (560 * state.zoom3D) / Math.max(3, depth);
+      return {
+        sx: w * 0.5 + x1 * scale,
+        sy: h * 0.52 - y2 * scale,
+        depth
+      };
+    }
+
+    function renderTab2() {
+      const w = t2Canvas.clientWidth;
+      const h = t2Canvas.clientHeight;
+      const ctx = t2Ctx;
+      const isReal = state.style === 'realistic';
+      const data = LETTERS[state.letter];
+      const pts = getCCWPoints(state.letter);
+      const cx = data.w * 0.5, cy = data.h * 0.5;
+      const halfT = state.thick * 0.5;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. NỀN KHÔNG GIAN 3D
+      if (isReal) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.3, 25, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        bg.addColorStop(0, '#1e293b');
+        bg.addColorStop(0.6, '#0f172a');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. MẶT PHẲNG CHIẾU (α) Ở PHÍA SAU (z = -halfT - 2.2) & TIA CHIẾU Δ
+      const planeZ = -halfT - 2.2;
+      if (state.showPlane3D) {
+        const pCorners = [
+          { x: -4.8, y: -4.6, z: planeZ },
+          { x: 4.8, y: -4.6, z: planeZ },
+          { x: 4.8, y: 4.6, z: planeZ },
+          { x: -4.8, y: 4.6, z: planeZ }
+        ].map((p) => project3D(p, w, h));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pCorners[0].sx, pCorners[0].sy);
+        for (let i = 1; i < 4; i++) ctx.lineTo(pCorners[i].sx, pCorners[i].sy);
+        ctx.closePath();
+        ctx.fillStyle = isReal ? 'rgba(30, 58, 138, 0.28)' : 'rgba(241, 245, 249, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = isReal ? '#38bdf8' : '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Hình chiếu song song của chữ cái lên (α)
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => {
+          const p = project3D({ x: x - cx, y: y - cy, z: planeZ }, w, h);
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.closePath();
+        ctx.fillStyle = isReal ? 'rgba(56, 189, 248, 0.22)' : 'rgba(224, 242, 254, 0.7)';
+        ctx.fill();
+        ctx.strokeStyle = isReal ? '#38bdf8' : '#0284c7';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Tia chiếu song song Δ từ các đỉnh mặt sau tới (α)
+        ctx.strokeStyle = isReal ? 'rgba(251, 191, 36, 0.45)' : 'rgba(234, 88, 12, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([5, 4]);
+        pts.forEach(([x, y]) => {
+          const p1 = project3D({ x: x - cx, y: y - cy, z: -halfT }, w, h);
+          const p2 = project3D({ x: x - cx, y: y - cy, z: planeZ }, w, h);
+          ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Nhãn (α)
+        ctx.font = 'bold 14px "Segoe UI", sans-serif';
+        ctx.fillStyle = isReal ? '#38bdf8' : '#0369a1';
+        ctx.fillText('(α) - Mặt phẳng chiếu', pCorners[0].sx + 8, pCorners[0].sy - 8);
+        ctx.restore();
+      }
+
+      // 3. DỰNG KHỐI LĂNG TRỤ ĐỨNG 3D CỦA CHỮ CÁI
+      const front3 = pts.map(([x, y]) => ({ x: x - cx, y: y - cy, z: halfT }));
+      const back3 = pts.map(([x, y]) => ({ x: x - cx, y: y - cy, z: -halfT }));
+      const front2 = front3.map((p) => project3D(p, w, h));
+      const back2 = back3.map((p) => project3D(p, w, h));
+
+      const drawCap = (pts2D, fill, stroke) => {
+        ctx.save();
+        ctx.beginPath();
+        pts2D.forEach((p, i) => {
+          if (i === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.closePath();
+        if (!state.wire3D) { ctx.fillStyle = fill; ctx.fill(); }
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.0;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Các mặt bên hình bình hành
+      const sideFaces = [];
+      for (let i = 0; i < pts.length; i++) {
+        const j = (i + 1) % pts.length;
+        const p2 = [front2[i], front2[j], back2[j], back2[i]];
+        const avgD = (p2[0].depth + p2[1].depth + p2[2].depth + p2[3].depth) * 0.25;
+        const ex = pts[j][0] - pts[i][0], ey = pts[j][1] - pts[i][1];
+        const l = Math.hypot(ex, ey) || 1;
+        const nx = ey / l, ny = -ex / l;
+        sideFaces.push({ p2, avgD, nx, ny });
+      }
+      sideFaces.sort((a, b) => b.avgD - a.avgD);
+
+      const frontDepth = front2.reduce((s, p) => s + p.depth, 0) / front2.length;
+      const backDepth = back2.reduce((s, p) => s + p.depth, 0) / back2.length;
+
+      const strokeCol = isReal ? '#e0f2fe' : '#0284c7';
+      const frontCol = isReal ? 'rgba(56, 189, 248, 0.92)' : '#e0f2fe';
+      const backCol = isReal ? 'rgba(3, 105, 161, 0.92)' : '#f8fafc';
+
+      // Vẽ đáy xa trước -> các mặt bên -> đáy gần sau cùng
+      if (backDepth >= frontDepth) {
+        drawCap(back2, backCol, strokeCol);
+      } else {
+        drawCap(front2, frontCol, strokeCol);
+      }
+
+      sideFaces.forEach(({ p2, nx, ny }) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p2[0].sx, p2[0].sy);
+        for (let k = 1; k < 4; k++) ctx.lineTo(p2[k].sx, p2[k].sy);
+        ctx.closePath();
+        if (!state.wire3D) {
+          if (isReal) {
+            const lit = Math.max(0.28, Math.min(1, 0.56 + 0.44 * (nx * 0.65 + ny * 0.76)));
+            ctx.fillStyle = `rgb(${Math.round(14 * lit + 8)}, ${Math.round(135 * lit + 20)}, ${Math.round(215 * lit + 25)})`;
+          } else {
+            ctx.fillStyle = '#ffffff';
+          }
+          ctx.fill();
+        }
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      if (backDepth >= frontDepth) {
+        drawCap(front2, frontCol, strokeCol);
+      } else {
+        drawCap(back2, backCol, strokeCol);
+      }
+    }
+
+    /* ==========================================================================
+       CẬP NHẬT BẢNG THÔNG SỐ THỜI GIAN THỰC
+       ========================================================================== */
+    function updateMetrics() {
+      const data = LETTERS[state.letter];
+      const L = Math.hypot(state.dx, state.dy);
+      const alpha = (Math.atan2(state.dy, state.dx) * 180) / Math.PI;
+
+      document.getElementById('mLetter').textContent = data.name;
+      document.getElementById('mVecU').textContent = `(${state.dx.toFixed(1)}; ${state.dy.toFixed(1)}) ô lưới`;
+      document.getElementById('mLenL').textContent = `${L.toFixed(2)} ô lưới`;
+      document.getElementById('mAngleAlpha').textContent = `${alpha.toFixed(1)}°`;
+      document.getElementById('mVertCount').textContent = `${data.pts.length} đỉnh`;
+      document.getElementById('mFaceCount').textContent = `${data.pts.length} mặt bên`;
+
+      document.getElementById('t1CanvasTitle').textContent =
+        state.layout === 'all3'
+          ? `Quy trình 3 bước vẽ chữ nổi ${state.letter} trên lưới ô vuông (SGK)`
+          : `Thực hành Bước ${state.step}: Chữ nổi ${state.letter} (Kéo đầu mũi tên đỏ để đổi vector u⃗)`;
+      document.getElementById('t1CanvasHint').textContent =
+        state.layout === 'all3' ? 'Xem cả 3 bước song song' : '👆 Kéo thả mũi tên vector u⃗ trực tiếp';
+    }
+
+    function renderActive() {
+      updateMetrics();
+      if (state.activeTab === 1) renderTab1();
+      else renderTab2();
+    }
+
+    /* ==========================================================================
+       RESIZE CANVAS SẮC NÉT VỚI DEVICEPIXELRATIO
+       ========================================================================== */
+    function resizeAll() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [
+        { c: t1Canvas, ctx: t1Ctx, s: t1Stage },
+        { c: t2Canvas, ctx: t2Ctx, s: t2Stage }
+      ].forEach(({ c, ctx, s }) => {
+        const rect = s.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const w = Math.floor(rect.width);
+        const h = Math.floor(rect.height);
+        c.width = Math.floor(w * dpr);
+        c.height = Math.floor(h * dpr);
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderActive();
+    }
+    window.addEventListener('resize', resizeAll);
+
+    /* ==========================================================================
+       TƯƠNG TÁC KÉO THẢ VECTOR u (TAB 1) & XOAY 3D (TAB 2)
+       ========================================================================== */
+    function getPos(canvasEl, e) {
+      const rect = canvasEl.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: cx - rect.left, y: cy - rect.top };
+    }
+
+    // Tab 1: Kéo thả đầu mũi tên vector u
+    function startVecDrag(e) {
+      if (state.layout !== 'single' || !state.vecHandlePx) return;
+      const p = getPos(t1Canvas, e);
+      const dist = Math.hypot(p.x - state.vecHandlePx.x, p.y - state.vecHandlePx.y);
+      if (dist <= 22) {
+        state.draggingVec = true;
+        if (e.cancelable) e.preventDefault();
+      }
+    }
+
+    function moveVecDrag(e) {
+      if (!state.draggingVec || !state.vecHandlePx) return;
+      const p = getPos(t1Canvas, e);
+      const rawDx = (p.x - state.vecHandlePx.originX) / state.vecHandlePx.cell;
+      const rawDy = (state.vecHandlePx.originY - p.y) / state.vecHandlePx.cell;
+      state.dx = Math.max(-2.5, Math.min(2.5, Math.round(rawDx * 2) / 2));
+      state.dy = Math.max(-2.5, Math.min(2.5, Math.round(rawDy * 2) / 2));
+      syncSliders();
+      renderActive();
+      if (e.cancelable) e.preventDefault();
+    }
+
+    t1Canvas.addEventListener('mousedown', startVecDrag);
+    window.addEventListener('mousemove', moveVecDrag);
+    window.addEventListener('mouseup', () => { state.draggingVec = false; });
+    t1Canvas.addEventListener('touchstart', startVecDrag, { passive: false });
+    t1Canvas.addEventListener('touchmove', moveVecDrag, { passive: false });
+    window.addEventListener('touchend', () => { state.draggingVec = false; });
+
+    // Tab 2: Xoay 360° & Zoom
+    function start3D(x, y) { state.dragging3D = true; state.lastX3D = x; state.lastY3D = y; t2Canvas.classList.add('dragging'); }
+    function move3D(x, y) {
+      if (!state.dragging3D) return;
+      state.yawDeg = ((state.yawDeg + (x - state.lastX3D) * 0.5 + 540) % 360) - 180;
+      state.pitchDeg = Math.max(-75, Math.min(75, state.pitchDeg + (y - state.lastY3D) * 0.45));
+      state.lastX3D = x; state.lastY3D = y;
+      syncSliders();
+      renderTab2();
+    }
+    function end3D() { state.dragging3D = false; t2Canvas.classList.remove('dragging'); }
+
+    t2Canvas.addEventListener('mousedown', (e) => start3D(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => move3D(e.clientX, e.clientY));
+    window.addEventListener('mouseup', end3D);
+    t2Canvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) start3D(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    t2Canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && state.dragging3D) { move3D(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }
+    }, { passive: false });
+    window.addEventListener('touchend', end3D);
+    t2Canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.zoom3D = Math.max(0.55, Math.min(1.7, state.zoom3D - e.deltaY * 0.0008));
+      renderTab2();
+    }, { passive: false });
+
+    /* ==========================================================================
+       VÒNG LẶP HOẠT ẢNH (PLAY TAB 1 & TỰ ĐỘNG XOAY TAB 2)
+       ========================================================================== */
+    let lastTs = 0;
+    function animLoop(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      if (state.activeTab === 1 && state.t1Playing && state.layout === 'single') {
+        state.progress += dt * 42;
+        if (state.progress >= 100) {
+          state.progress = 100;
+          state.t1Playing = false;
+          document.getElementById('btnT1Play').textContent = '▶ Play';
+          document.getElementById('btnT1Play').classList.remove('playing');
+        }
+        syncSliders();
+        renderTab1();
+      }
+
+      if (state.activeTab === 2 && state.autoRot3D) {
+        state.yawDeg = ((state.yawDeg + dt * 32 + 540) % 360) - 180;
+        syncSliders();
+        renderTab2();
+      }
+
+      requestAnimationFrame(animLoop);
+    }
+
+    /* ==========================================================================
+       ĐỒNG BỘ GIAO DIỆN & GẮN SỰ KIỆN
+       ========================================================================== */
+    function syncSliders() {
+      document.getElementById('sliderDx').value = state.dx;
+      document.getElementById('sliderDy').value = state.dy;
+      document.getElementById('sliderProg').value = Math.round(state.progress);
+      document.getElementById('valDx').textContent = state.dx.toFixed(1);
+      document.getElementById('valDy').textContent = state.dy.toFixed(1);
+      document.getElementById('valProg').textContent = `${Math.round(state.progress)}%`;
+
+      document.getElementById('sliderThick').value = state.thick;
+      document.getElementById('sliderYaw').value = Math.round(state.yawDeg);
+      document.getElementById('sliderPitch').value = Math.round(state.pitchDeg);
+      document.getElementById('valThick').textContent = state.thick.toFixed(1);
+      document.getElementById('valYaw').textContent = `${Math.round(state.yawDeg)}°`;
+      document.getElementById('valPitch').textContent = `${Math.round(state.pitchDeg)}°`;
+    }
+
+    function setLetter(L) {
+      state.letter = L;
+      document.querySelectorAll('.btn-letter').forEach((b) => {
+        b.classList.toggle('active', b.dataset.letter === L);
+      });
+      renderActive();
+    }
+    document.querySelectorAll('.btn-letter').forEach((b) => {
+      b.addEventListener('click', () => setLetter(b.dataset.letter));
+    });
+
+    // Chuyển Tab 1 <-> Tab 2
+    function switchTab(n) {
+      state.activeTab = n;
+      document.getElementById('btnTab1').classList.toggle('active', n === 1);
+      document.getElementById('btnTab2').classList.toggle('active', n === 2);
+      document.getElementById('paneTab1').classList.toggle('active', n === 1);
+      document.getElementById('paneTab2').classList.toggle('active', n === 2);
+      setTimeout(resizeAll, 30);
+    }
+    document.getElementById('btnTab1').addEventListener('click', () => switchTab(1));
+    document.getElementById('btnTab2').addEventListener('click', () => switchTab(2));
+
+    // Chuyển chế độ Sách giáo khoa <-> Chân thực
+    const btnStyleBook = document.getElementById('btnStyleBook');
+    const btnStyleReal = document.getElementById('btnStyleReal');
+    btnStyleBook.addEventListener('click', () => {
+      state.style = 'textbook';
+      btnStyleBook.classList.add('active');
+      btnStyleReal.classList.remove('active');
+      renderActive();
+    });
+    btnStyleReal.addEventListener('click', () => {
+      state.style = 'realistic';
+      btnStyleReal.classList.add('active');
+      btnStyleBook.classList.remove('active');
+      renderActive();
+    });
+
+    // Chuyển bố cục Tab 1: Xem cả 3 bước <-> Phóng to từng bước
+    function setLayout(mode) {
+      state.layout = mode;
+      document.getElementById('btnLayoutAll3').classList.toggle('active', mode === 'all3');
+      document.getElementById('btnLayoutSingle').classList.toggle('active', mode === 'single');
+      document.getElementById('singleStepControls').style.display = mode === 'single' ? 'flex' : 'none';
+      document.getElementById('progressSliderBox').style.display = mode === 'single' ? 'flex' : 'none';
+      renderTab1();
+    }
+    document.getElementById('btnLayoutAll3').addEventListener('click', () => setLayout('all3'));
+    document.getElementById('btnLayoutSingle').addEventListener('click', () => setLayout('single'));
+
+    // Chọn Bước 1 / 2 / 3
+    function setStep(s) {
+      state.step = s;
+      [1, 2, 3].forEach((i) => document.getElementById('btnStep' + i).classList.toggle('active', i === s));
+      state.progress = 100;
+      syncSliders();
+      renderTab1();
+    }
+    document.getElementById('btnStep1').addEventListener('click', () => setStep(1));
+    document.getElementById('btnStep2').addEventListener('click', () => setStep(2));
+    document.getElementById('btnStep3').addEventListener('click', () => setStep(3));
+
+    // Play / Pause & Reset Tab 1
+    const btnT1Play = document.getElementById('btnT1Play');
+    btnT1Play.addEventListener('click', () => {
+      if (state.step === 1) setStep(3);
+      state.t1Playing = !state.t1Playing;
+      if (state.t1Playing && state.progress >= 99) state.progress = 0;
+      btnT1Play.textContent = state.t1Playing ? '⏸ Pause' : '▶ Play';
+      btnT1Play.classList.toggle('playing', state.t1Playing);
+    });
+    document.getElementById('btnT1Reset').addEventListener('click', () => {
+      state.t1Playing = false;
+      btnT1Play.textContent = '▶ Play';
+      btnT1Play.classList.remove('playing');
+      state.dx = -1.0; state.dy = -1.0; state.progress = 100;
+      syncSliders();
+      renderTab1();
+    });
+
+    // 4 nút góc chiếu nhanh
+    function setQuad(dx, dy, btnId) {
+      state.dx = dx; state.dy = dy;
+      ['btnQBL', 'btnQBR', 'btnQTR', 'btnQTL'].forEach((id) => {
+        document.getElementById(id).classList.toggle('active', id === btnId);
+      });
+      syncSliders();
+      renderTab1();
+    }
+    document.getElementById('btnQBL').addEventListener('click', () => setQuad(-1, -1, 'btnQBL'));
+    document.getElementById('btnQBR').addEventListener('click', () => setQuad(1, -1, 'btnQBR'));
+    document.getElementById('btnQTR').addEventListener('click', () => setQuad(1, 1, 'btnQTR'));
+    document.getElementById('btnQTL').addEventListener('click', () => setQuad(-1, 1, 'btnQTL'));
+
+    // Sliders & Checkboxes Tab 1
+    document.getElementById('sliderDx').addEventListener('input', (e) => { state.dx = parseFloat(e.target.value); syncSliders(); renderTab1(); });
+    document.getElementById('sliderDy').addEventListener('input', (e) => { state.dy = parseFloat(e.target.value); syncSliders(); renderTab1(); });
+    document.getElementById('sliderProg').addEventListener('input', (e) => { state.progress = parseFloat(e.target.value); syncSliders(); renderTab1(); });
+    document.getElementById('chkHidden').addEventListener('change', (e) => { state.showHidden = e.target.checked; renderTab1(); });
+    document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; renderTab1(); });
+
+    // Điều khiển Tab 2
+    const btnT2AutoRot = document.getElementById('btnT2AutoRot');
+    btnT2AutoRot.addEventListener('click', () => {
+      state.autoRot3D = !state.autoRot3D;
+      btnT2AutoRot.textContent = state.autoRot3D ? '⏸ Dừng xoay' : '▶ Tự động xoay';
+      btnT2AutoRot.classList.toggle('playing', state.autoRot3D);
+    });
+    document.getElementById('btnT2SGKView').addEventListener('click', () => {
+      state.autoRot3D = false;
+      btnT2AutoRot.textContent = '▶ Tự động xoay';
+      btnT2AutoRot.classList.remove('playing');
+      state.yawDeg = -28; state.pitchDeg = 22; state.zoom3D = 1.0;
+      syncSliders();
+      renderTab2();
+    });
+    document.getElementById('btnT2Reset').addEventListener('click', () => {
+      state.autoRot3D = false;
+      btnT2AutoRot.textContent = '▶ Tự động xoay';
+      btnT2AutoRot.classList.remove('playing');
+      state.thick = 1.5; state.yawDeg = -28; state.pitchDeg = 22; state.zoom3D = 1.0;
+      syncSliders();
+      renderTab2();
+    });
+
+    document.getElementById('sliderThick').addEventListener('input', (e) => { state.thick = parseFloat(e.target.value); syncSliders(); renderTab2(); });
+    document.getElementById('sliderYaw').addEventListener('input', (e) => { state.yawDeg = parseFloat(e.target.value); syncSliders(); renderTab2(); });
+    document.getElementById('sliderPitch').addEventListener('input', (e) => { state.pitchDeg = parseFloat(e.target.value); syncSliders(); renderTab2(); });
+    document.getElementById('chkShowPlane').addEventListener('change', (e) => { state.showPlane3D = e.target.checked; renderTab2(); });
+    document.getElementById('chk3DWire').addEventListener('change', (e) => { state.wire3D = e.target.checked; renderTab2(); });
+
+    // Ẩn / Hiện Lời giải
+    const btnToggleSolution = document.getElementById('btnToggleSolution');
+    const solutionWrapper = document.getElementById('solutionWrapper');
+    btnToggleSolution.addEventListener('click', () => {
+      state.solutionOpen = !state.solutionOpen;
+      solutionWrapper.classList.toggle('open', state.solutionOpen);
+      solutionWrapper.setAttribute('aria-hidden', String(!state.solutionOpen));
+      btnToggleSolution.textContent = state.solutionOpen ? '📕 Ẩn Lời giải' : '📖 Lời giải (Ẩn/Hiện)';
+      if (state.solutionOpen && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([solutionWrapper]);
+      }
+    });
+
+    // Accordion Gợi ý sư phạm
+    document.querySelectorAll('.pedagogy-q').forEach((btn) => {
+      btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+    });
+
+    // Toàn màn hình
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      setTimeout(resizeAll, 120);
+    });
+
+    // Thoát và đóng trình duyệt
+    const exitModal = document.getElementById('exitModal');
+    document.getElementById('btnExit').addEventListener('click', () => {
+      window.close();
+      setTimeout(() => { if (!window.closed) exitModal.classList.add('show'); }, 150);
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => exitModal.classList.remove('show'));
+    exitModal.addEventListener('click', (e) => { if (e.target === exitModal) exitModal.classList.remove('show'); });
+
+    // Khởi chạy ứng dụng
+    window.onload = () => {
+      syncSliders();
+      resizeAll();
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+</html>

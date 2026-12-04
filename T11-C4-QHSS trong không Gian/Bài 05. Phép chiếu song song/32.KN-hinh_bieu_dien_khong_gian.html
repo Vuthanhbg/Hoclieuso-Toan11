@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOÁN 11: HÌNH BIỂU DIỄN CỦA MỘT HÌNH TRONG KHÔNG GIAN</title>
+
+  <!-- Nạp duy nhất CDN MathJax 3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      startup: { typeset: true }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* ==========================================================================
+       BIẾN THIẾT KẾ & BỐ CỤC CHUNG (RESPONSIVE DESKTOP, MÁY CHIẾU & MOBILE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #e0f2fe;
+      --teal: #0f766e;
+      --orange: #ea580c;
+      --amber-bg: #fffbeb;
+      --amber-border: #f59e0b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       1. HEADER & HỘP ĐỊNH NGHĨA SGK
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0c4a6e 56%, #0284c7 100%);
+      color: #ffffff;
+      padding: 18px 22px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.15rem, 2.05vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+
+    .header-title .subtitle {
+      font-size: 0.87rem;
+      color: #bae6fd;
+      margin-top: 2px;
+    }
+
+    .header-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-hdr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .btn-hdr:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-hdr.btn-sol {
+      background: #0f766e;
+      border-color: #2dd4bf;
+    }
+
+    .btn-hdr.btn-sol:hover {
+      background: #115e59;
+    }
+
+    .btn-hdr.btn-exit {
+      background: rgba(220, 38, 38, 0.88);
+      border-color: #fca5a5;
+    }
+
+    .btn-hdr.btn-exit:hover {
+      background: #b91c1c;
+    }
+
+    .sgk-def-box {
+      background: var(--amber-bg);
+      color: #1e293b;
+      border: 2px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: clamp(0.9rem, 1.15vw, 0.99rem);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .sgk-def-box .highlight-red {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       2. KHU VỰC MÔ PHỎNG 2 KHUNG CANVAS SONG SONG (60% TRÁI - 40% PHẢI)
+       ========================================================================== */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-topbar {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .hint-pill {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: #ffffff;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #canvas3D {
+      cursor: grab;
+    }
+
+    #canvas3D.dragging {
+      cursor: grabbing;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage-badge.dark {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ==========================================================================
+       3. BẢNG ĐIỀU KHIỂN TƯƠNG TÁC (CONTROLS PANEL)
+       ========================================================================== */
+    .controls-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .model-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn-model {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-model:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: var(--primary-dark);
+    }
+
+    .btn-model.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-play {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-play:hover {
+      background: #15803d;
+    }
+
+    .btn-play.playing {
+      background: #d97706;
+      border-color: #b45309;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 5px;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .check-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       4. SECTION THÔNG SỐ & KIỂM CHỨNG TOÁN HỌC (LIVE DATA TABLE)
+       ========================================================================== */
+    .section-card {
+      padding: 18px 20px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 19px;
+      background: var(--primary);
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .metrics-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 52%;
+    }
+
+    .metrics-table td {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill-ok {
+      display: inline-block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .pill-warn {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       5. SECTION KIẾN THỨC TRỌNG TÂM & PHÂN TÍCH (MẶC ĐỊNH ẨN)
+       ========================================================================== */
+    .collapsible {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+
+    .collapsible.open {
+      grid-template-rows: 1fr;
+    }
+
+    .collapsible-inner {
+      overflow: hidden;
+    }
+
+    .theory-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-card h2 {
+      color: #166534;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .theory-steps {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    .rules-table th,
+    .rules-table td {
+      padding: 9px 12px;
+      border: 1px solid #bbf7d0;
+      text-align: left;
+    }
+
+    .rules-table thead th {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. GỢI Ý SƯ PHẠM CHO GIÁO VIÊN
+       ========================================================================== */
+    .pedagogy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .pedagogy-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pedagogy-q {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .pedagogy-guide {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: #ffffff;
+      border-left: 3px solid var(--primary);
+      padding: 7px 10px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* ==========================================================================
+       7. FOOTER BẮT BUỘC & MODAL ĐÓNG TAB
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 15px 18px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .canvas-grid,
+      .data-grid,
+      .pedagogy-grid {
+        grid-template-columns: 1fr;
+      }
+      .sliders-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .canvas-stage {
+        height: 390px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+      }
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-stage {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. HEADER & THANH CÔNG CỤ TRÊN CÙNG -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="header-title">
+          <h1>TOÁN 11: HÌNH BIỂU DIỄN CỦA MỘT HÌNH TRONG KHÔNG GIAN</h1>
+          <div class="subtitle">SGK Kết nối tri thức với cuộc sống &bull; Chương IV, Bài 14: Phép chiếu song song</div>
+        </div>
+
+        <div class="header-toolbar">
+          <div class="segmented" role="group" aria-label="Chế độ hiển thị">
+            <button id="btnStyleReal" class="seg-btn" type="button">🎨 Chế độ Chân thực</button>
+            <button id="btnStyleBook" class="seg-btn active" type="button">📘 Chế độ Sách giáo khoa</button>
+          </div>
+          <button id="btnToggleTheory" class="btn-hdr btn-sol" type="button">📖 Hiện Kiến thức &amp; Phân tích</button>
+          <button id="btnFullscreen" class="btn-hdr" type="button">⛶ Toàn màn hình</button>
+          <button id="btnExit" class="btn-hdr btn-exit" type="button">✖ Thoát và đóng trình duyệt</button>
+        </div>
+      </div>
+
+      <div class="sgk-def-box">
+        <span class="highlight-red">Hình biểu diễn</span> của một hình trong không gian là hình chiếu song song của hình đó trên một mặt phẳng theo một phương chiếu nào đó hoặc hình đồng dạng với hình chiếu đó.
+      </div>
+    </header>
+
+    <!-- 2. KHU VỰC MÔ PHỎNG TƯƠNG TÁC (2 KHUNG CANVAS SONG SONG) -->
+    <section class="canvas-grid" aria-label="Mô phỏng 3D và Trang giấy 2D">
+      <!-- KHUNG TRÁI (60%): KHÔNG GIAN 3D -->
+      <div class="card canvas-card">
+        <div class="canvas-topbar">
+          <span class="canvas-title">Bước 1: Không gian 3D &mdash; Chiếu song song $\mathscr{H}$ lên $(\alpha)$ theo phương $\Delta$</span>
+          <span class="hint-pill">🖱️ Kéo xoay 360° &bull; Cuộn phóng to/thu nhỏ</span>
+        </div>
+        <div class="canvas-stage" id="stage3D">
+          <canvas id="canvas3D"></canvas>
+          <div id="badge3D" class="stage-badge">$\mathscr{H} \longrightarrow \mathscr{H}' \subset (\alpha)$</div>
+        </div>
+      </div>
+
+      <!-- KHUNG PHẢI (40%): TRANG GIẤY 2D - HÌNH BIỂU DIỄN H'' -->
+      <div class="card canvas-card">
+        <div class="canvas-topbar">
+          <span class="canvas-title">Bước 2: Trang giấy 2D &mdash; Hình biểu diễn $\mathscr{H}''$ (Đồng dạng với $\mathscr{H}'$)</span>
+          <span class="hint-pill" id="paperHint">Tỉ số đồng dạng $k = 1.00$</span>
+        </div>
+        <div class="canvas-stage" id="stage2D">
+          <canvas id="canvas2D"></canvas>
+          <div id="badge2D" class="stage-badge">$\mathscr{H}' \xrightarrow{\text{Đồng dạng }(k, \psi)} \mathscr{H}''$</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BẢNG ĐIỀU KHIỂN TƯƠNG TÁC -->
+    <section class="card controls-card" aria-label="Bảng điều khiển tương tác">
+      <div class="controls-top">
+        <div class="model-bar" role="group" aria-label="Chọn hình không gian H">
+          <button id="btnModelCube" class="btn-model active" type="button">1. Hình lập phương</button>
+          <button id="btnModelPyramid" class="btn-model" type="button">2. Hình chóp tứ giác đều</button>
+          <button id="btnModelPrism" class="btn-model" type="button">3. Hình lăng trụ tam giác</button>
+          <button id="btnModelSquare" class="btn-model" type="button">4. Hình vuông phẳng</button>
+          <button id="btnModelCircle" class="btn-model" type="button">5. Đường tròn phẳng</button>
+        </div>
+
+        <div class="quick-actions">
+          <button id="btnPlayPause" class="btn btn-play" type="button">▶ Chạy tự động</button>
+          <button id="btnReset" class="btn" type="button">↺ Đặt lại mặc định</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="sliderTheta">Góc nghiêng phương chiếu $\theta$</label>
+            <span class="slider-val" id="valTheta">62°</span>
+          </div>
+          <input type="range" id="sliderTheta" min="35" max="88" step="1" value="62" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="sliderPhi">Góc phương vị phương chiếu $\varphi$</label>
+            <span class="slider-val" id="valPhi">35°</span>
+          </div>
+          <input type="range" id="sliderPhi" min="-180" max="180" step="1" value="35" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="sliderK">Tỉ số đồng dạng $k$ (Trang giấy 2D)</label>
+            <span class="slider-val" id="valK">1.00</span>
+          </div>
+          <input type="range" id="sliderK" min="0.40" max="1.50" step="0.02" value="1.00" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <label for="sliderPsi">Góc xoay trên trang giấy $\psi$</label>
+            <span class="slider-val" id="valPsi">0°</span>
+          </div>
+          <input type="range" id="sliderPsi" min="-45" max="45" step="1" value="0" />
+        </div>
+      </div>
+
+      <div class="checkbox-row">
+        <label class="check-item">
+          <input type="checkbox" id="chkRays" checked />
+          <span>Hiện tia chiếu song song</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkHidden" checked />
+          <span>Phân biệt nét liền / nét đứt (3D)</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkLabels" checked />
+          <span>Hiện nhãn đỉnh</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" id="chkTopView" />
+          <span>Góc nhìn trực diện vào $(\alpha)$</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 4. SECTION THÔNG SỐ & KIỂM CHỨNG TOÁN HỌC (LIVE DATA TABLE) -->
+    <section class="data-grid" aria-label="Thông số và kiểm chứng toán học">
+      <div class="card section-card">
+        <h2 class="section-title">Thông số phép chiếu &amp; phép đồng dạng</h2>
+        <table class="metrics-table">
+          <tbody>
+            <tr>
+              <th>Vectơ phương chiếu $\vec{u}_\Delta = (u_x;\, u_y;\, u_z)$</th>
+              <td id="mVecU">(0.38; 0.27; 0.88)</td>
+            </tr>
+            <tr>
+              <th>Góc hợp bởi $\Delta$ và mặt phẳng $(\alpha)$</th>
+              <td id="mTheta">62°</td>
+            </tr>
+            <tr>
+              <th>Tỉ số đồng dạng $k$ ($\mathscr{H}''$ so với $\mathscr{H}'$)</th>
+              <td id="mScaleK" style="color: #0284c7;">1.00</td>
+            </tr>
+            <tr>
+              <th>Độ dài cạnh $AB$ (3D) $\to A'B' \to A''B''$</th>
+              <td id="mLenChain">2.00 $\to$ 2.00 $\to$ 2.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card section-card">
+        <h2 class="section-title">Kiểm chứng tính chất bất biến &amp; biến đổi</h2>
+        <table class="metrics-table">
+          <tbody>
+            <tr>
+              <th>Tỉ số trung điểm $\dfrac{AM}{AB} \to \dfrac{A'M'}{A'B'} \to \dfrac{A''M''}{A''B''}$</th>
+              <td id="mMidRatio">0.50 &rarr; 0.50 &rarr; 0.50 <span class="pill-ok">✓ Bảo toàn</span></td>
+            </tr>
+            <tr>
+              <th>Tính song song ($AB \parallel CD \implies A''B'' \parallel C''D''$)</th>
+              <td id="mParallel"><span class="pill-ok">✓ Bảo toàn</span></td>
+            </tr>
+            <tr>
+              <th>Góc vuông gốc $\widehat{DAB} = 90^\circ$ trên $\mathscr{H}''$</th>
+              <td id="mAngleDAB">90.0° <span class="pill-warn">Thay đổi theo $\Delta$</span></td>
+            </tr>
+            <tr>
+              <th>Nhận xét định lượng</th>
+              <td id="mNote" style="font-weight: 600; color: #475569;">Bảo toàn song song &amp; tỉ số, KHÔNG bảo toàn góc vuông.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. SECTION KIẾN THỨC TRỌNG TÂM & PHÂN TÍCH (MẶC ĐỊNH ẨN) -->
+    <div id="theoryWrapper" class="collapsible" aria-hidden="true">
+      <div class="collapsible-inner">
+        <section class="theory-card">
+          <h2>📖 Kiến thức trọng tâm &amp; Phân tích Định nghĩa Hình biểu diễn</h2>
+          <ol class="theory-steps">
+            <li>
+              <strong>Cấu trúc 2 bước của định nghĩa:</strong>
+              $$\mathscr{H} \xrightarrow{\;\text{Chiếu song song lên }(\alpha)\text{ theo }\Delta\;} \mathscr{H}' \xrightarrow{\;\text{Phép đồng dạng tỉ số } k\;} \mathscr{H}''$$
+              Một hình phẳng $\mathscr{H}''$ vẽ trên giấy là hình biểu diễn của hình không gian $\mathscr{H}$ nếu nó là hình chiếu song song $\mathscr{H}'$ của $\mathscr{H}$, hoặc thu được từ $\mathscr{H}'$ bằng cách phóng to/thu nhỏ (vị tự tỉ số $k$) và xoay/tịnh tiến (dời hình).
+            </li>
+            <li>
+              <strong>Tại sao cần cụm từ &ldquo;hoặc hình đồng dạng với hình chiếu đó&rdquo;?</strong>
+              Nếu chỉ lấy đúng hình chiếu song song $\mathscr{H}'$, kích thước của $\mathscr{H}'$ xấp xỉ kích thước thật của vật thể. Ví dụ, muốn vẽ hình biểu diễn của một Kim tự tháp hay tòa nhà cao $100\,\text{m}$ vào trang vở chỉ rộng $15\,\text{cm}$, ta bắt buộc phải <strong>thu nhỏ theo một tỉ số đồng dạng $k$</strong> (phép đồng dạng giữ nguyên mọi tỉ số độ dài, tính song song và hình dạng).
+            </li>
+          </ol>
+
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th style="width: 45%;">Hình gốc trong không gian $\mathscr{H}$</th>
+                <th>Hình biểu diễn trên mặt phẳng $\mathscr{H}''$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Tam giác (đều, vuông, cân, thường)</td>
+                <td><strong>Tam giác</strong> (bất kỳ)</td>
+              </tr>
+              <tr>
+                <td>Hình bình hành, hình chữ nhật, hình thoi, hình vuông</td>
+                <td><strong>Hình bình hành</strong></td>
+              </tr>
+              <tr>
+                <td>Hình thang (có tỉ số hai đáy bằng $m$)</td>
+                <td><strong>Hình thang</strong> có cùng tỉ số hai đáy bằng $m$</td>
+              </tr>
+              <tr>
+                <td>Đường tròn (tâm $O$, hai đường kính vuông góc)</td>
+                <td><strong>Hình elip</strong> (hoặc đường tròn)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+
+    <!-- 6. SECTION GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="card section-card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2 class="section-title">Gợi ý sư phạm &amp; 4 câu hỏi tương tác trên lớp</h2>
+      <div class="pedagogy-grid">
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">1. Một hình lập phương trong không gian có bao nhiêu hình biểu diễn khác nhau trên trang giấy?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Chọn <em>1. Hình lập phương</em>, kéo thanh trượt góc phương vị $\varphi$ và góc nghiêng $\theta$ (hoặc bấm <strong>▶ Chạy tự động</strong>). Học sinh sẽ thấy có <strong>vô số</strong> hình biểu diễn khác nhau tùy thuộc vào mặt phẳng chiếu, phương chiếu $\Delta$ và tỉ số đồng dạng $k$.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">2. Khi kéo thay đổi tỉ số đồng dạng $k$ từ $0.40$ lên $1.50$ và xoay góc $\psi$, tính chất nào của hình biểu diễn $\mathscr{H}''$ không thay đổi?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Kéo thanh trượt $k$ và $\psi$, quan sát khung Trang giấy 2D và bảng kiểm chứng. Hình vẽ phóng to/thu nhỏ hoặc xoay đi nhưng tỉ số trung điểm $\frac{A''M''}{A''B''} = 0.50$, tính song song và các góc của hình chiếu vẫn giữ nguyên.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">3. Tại sao hình biểu diễn của một hình vuông trong không gian thường được vẽ là hình bình hành mà không cần vẽ góc vuông?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Chọn <em>4. Hình vuông phẳng</em>, quan sát góc $\widehat{D''A''B''}$ trong bảng kiểm chứng khi thay đổi $\theta, \varphi$. Góc $90^\circ$ thay đổi liên tục, nhưng hai cặp cạnh đối vẫn song song và trung điểm $M''$ vẫn nằm chính giữa $A''B''$.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <div class="pedagogy-q">4. Hình biểu diễn của một đường tròn trong không gian là hình gì? Hai đường kính vuông góc $AB, CD$ biến thành gì?</div>
+          <div class="pedagogy-guide">
+            <strong>Thao tác:</strong> Chọn <em>5. Đường tròn phẳng</em>, kéo góc $\theta$ và $\varphi$. Đường tròn biến thành <strong>hình elip</strong> tâm $O''$, còn hai đường kính vuông góc $AB, CD$ biến thành hai dây cung đi qua tâm $O''$ không nhất thiết vuông góc.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FOOTER BẮT BUỘC -->
+    <footer class="app-footer">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </footer>
+  </div>
+
+  <!-- MODAL HƯỚNG DẪN ĐÓNG TAB -->
+  <div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Đóng tab trình duyệt</h3>
+      <p>
+        Trình duyệt đã chặn lệnh tự đóng tab vì lý do bảo mật.<br />
+        Thầy/Cô vui lòng nhấn <span class="kbd">Ctrl</span> + <span class="kbd">W</span> (hoặc <span class="kbd">⌘</span> + <span class="kbd">W</span> trên macOS) hoặc bấm dấu <strong>✕</strong> trên thanh tab.
+      </p>
+      <button id="btnCloseModal" class="btn" type="button" style="background:#0284c7; color:#fff; border-color:#0284c7;">Đã hiểu</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TRẠNG THÁI ỨNG DỤNG
+       ========================================================================== */
+    const state = {
+      style: 'textbook',   // 'textbook' | 'realistic'
+      model: 'cube',       // 'cube' | 'pyramid' | 'prism' | 'square' | 'circle'
+      thetaDeg: 62,        // góc nghiêng Δ (35 .. 88)
+      phiDeg: 35,          // góc phương vị Δ (-180 .. 180)
+      scaleK: 1.00,        // tỉ số đồng dạng k (0.40 .. 1.50)
+      rotPsiDeg: 0,        // góc xoay trên trang giấy (-45 .. 45)
+      showRays: true,
+      showHidden: true,
+      showLabels: true,
+      topView: false,
+      isPlaying: false,
+      animTime: 0,
+      theoryOpen: false
+    };
+
+    // Camera 3D tự viết (Orbit Camera cho khung trái)
+    const cam = {
+      yaw: -0.62,
+      pitch: 0.42,
+      dist: 11.5,
+      fov: 540,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    const canvas3D = document.getElementById('canvas3D');
+    const canvas2D = document.getElementById('canvas2D');
+    const ctx3D = canvas3D.getContext('2d');
+    const ctx2D = canvas2D.getContext('2d');
+    const stage3D = document.getElementById('stage3D');
+    const stage2D = document.getElementById('stage2D');
+
+    /* ==========================================================================
+       TOÁN HỌC 3D: PHƯƠNG CHIẾU, PHÉP CHIẾU SONG SONG & PHÉP CHIẾU CAMERA
+       ========================================================================== */
+    function getProjDir() {
+      const th = (state.thetaDeg * Math.PI) / 180;
+      const ph = (state.phiDeg * Math.PI) / 180;
+      return {
+        x: Math.cos(th) * Math.cos(ph),
+        y: Math.cos(th) * Math.sin(ph),
+        z: Math.sin(th)
+      };
+    }
+
+    function projectToAlpha(pt, u) {
+      const t = pt.z / u.z;
+      return {
+        x: pt.x - t * u.x,
+        y: pt.y - t * u.y,
+        z: 0
+      };
+    }
+
+    function dist3D(a, b) {
+      return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+    }
+
+    function dist2D(a, b) {
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    }
+
+    function angle2DDeg(pA, pB, pD) {
+      // Góc DAB tại đỉnh A
+      const v1x = pB.x - pA.x, v1y = pB.y - pA.y;
+      const v2x = pD.x - pA.x, v2y = pD.y - pA.y;
+      const l1 = Math.hypot(v1x, v1y) || 1;
+      const l2 = Math.hypot(v2x, v2y) || 1;
+      const cos = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (l1 * l2)));
+      return (Math.acos(cos) * 180) / Math.PI;
+    }
+
+    function projectCam3D(pt, w, h) {
+      const yaw = state.topView ? 0 : cam.yaw;
+      const pitch = state.topView ? 1.54 : cam.pitch;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+      const x1 = pt.x * cy - pt.y * sy;
+      const y1 = pt.x * sy + pt.y * cy;
+      const z1 = pt.z - 1.3;
+
+      const x2 = x1;
+      const y2 = y1 * sp + z1 * cp;
+      const z2 = y1 * cp - z1 * sp;
+
+      const depth = cam.dist + z2;
+      const scale = cam.fov / Math.max(2.0, depth);
+      return {
+        sx: w * 0.5 + x2 * scale,
+        sy: h * 0.54 - y2 * scale,
+        depth,
+        scale
+      };
+    }
+
+    /* ==========================================================================
+       XÂY DỰNG 5 MÔ HÌNH KHÔNG GIAN H (VỚI PHÁP TUYẾN MẶT ĐỂ TÍNH NÉT ĐỨT)
+       ========================================================================== */
+    function buildModel(type) {
+      const z0 = 1.45; // Nâng vật thể nổi trên mặt phẳng (α): z = 0
+
+      if (type === 'cube') {
+        const s = 1.6;
+        const h = s * 0.5;
+        const verts = [
+          { id: 'A', p: { x: -h, y: -h, z: z0 } },
+          { id: 'B', p: { x: h, y: -h, z: z0 } },
+          { id: 'C', p: { x: h, y: h, z: z0 } },
+          { id: 'D', p: { x: -h, y: h, z: z0 } },
+          { id: 'A₁', p: { x: -h, y: -h, z: z0 + s } },
+          { id: 'B₁', p: { x: h, y: -h, z: z0 + s } },
+          { id: 'C₁', p: { x: h, y: h, z: z0 + s } },
+          { id: 'D₁', p: { x: -h, y: h, z: z0 + s } }
+        ];
+        // Các mặt theo thứ tự ngược chiều kim đồng hồ nhìn từ ngoài vào
+        const faces = [
+          [0, 3, 2, 1], // Đáy dưới
+          [4, 5, 6, 7], // Đáy trên
+          [0, 1, 5, 4], // Trước
+          [2, 3, 7, 6], // Sau
+          [0, 4, 7, 3], // Trái
+          [1, 2, 6, 5]  // Phải
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        return {
+          verts, faces, edges,
+          midEdge: [0, 1], // Trung điểm M của AB
+          angleTriple: [0, 1, 3], // Góc DAB = 90°
+          isSolid: true,
+          isCircle: false
+        };
+      }
+
+      if (type === 'pyramid') {
+        const s = 1.8;
+        const h = s * 0.5;
+        const verts = [
+          { id: 'A', p: { x: -h, y: -h, z: z0 } },
+          { id: 'B', p: { x: h, y: -h, z: z0 } },
+          { id: 'C', p: { x: h, y: h, z: z0 } },
+          { id: 'D', p: { x: -h, y: h, z: z0 } },
+          { id: 'S', p: { x: 0, y: 0, z: z0 + 2.1 } }
+        ];
+        const faces = [
+          [0, 3, 2, 1], // Đáy
+          [0, 1, 4],
+          [1, 2, 4],
+          [2, 3, 4],
+          [3, 0, 4]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [0,4],[1,4],[2,4],[3,4]
+        ];
+        const auxEdges = [[0, 2], [1, 3]]; // 2 đường chéo đáy cắt tại tâm O
+        return {
+          verts, faces, edges, auxEdges,
+          centerPt: { id: 'O', p: { x: 0, y: 0, z: z0 } },
+          midEdge: [0, 1],
+          angleTriple: [0, 1, 3],
+          isSolid: true,
+          isCircle: false
+        };
+      }
+
+      if (type === 'prism') {
+        const r = 1.15;
+        const hgt = 1.75;
+        const verts = [
+          { id: 'A', p: { x: -r, y: -r * 0.65, z: z0 } },
+          { id: 'B', p: { x: r, y: -r * 0.65, z: z0 } },
+          { id: 'C', p: { x: 0, y: r * 1.05, z: z0 } },
+          { id: 'A₁', p: { x: -r, y: -r * 0.65, z: z0 + hgt } },
+          { id: 'B₁', p: { x: r, y: -r * 0.65, z: z0 + hgt } },
+          { id: 'C₁', p: { x: 0, y: r * 1.05, z: z0 + hgt } }
+        ];
+        const faces = [
+          [0, 2, 1],
+          [3, 4, 5],
+          [0, 1, 4, 3],
+          [1, 2, 5, 4],
+          [2, 0, 3, 5]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,0],
+          [3,4],[4,5],[5,3],
+          [0,3],[1,4],[2,5]
+        ];
+        return {
+          verts, faces, edges,
+          midEdge: [0, 1],
+          angleTriple: [0, 1, 3], // Góc A1AB = 90°
+          isSolid: true,
+          isCircle: false
+        };
+      }
+
+      if (type === 'square') {
+        // Hình vuông phẳng nghiêng 28° trong không gian
+        const h = 1.05;
+        const tilt = (28 * Math.PI) / 180;
+        const mk = (lx, ly) => ({
+          x: lx,
+          y: ly * Math.cos(tilt),
+          z: z0 + 0.6 + ly * Math.sin(tilt)
+        });
+        const verts = [
+          { id: 'A', p: mk(-h, -h) },
+          { id: 'B', p: mk(h, -h) },
+          { id: 'C', p: mk(h, h) },
+          { id: 'D', p: mk(-h, h) }
+        ];
+        return {
+          verts,
+          faces: [[0, 1, 2, 3]],
+          edges: [[0,1],[1,2],[2,3],[3,0]],
+          auxEdges: [[0,2],[1,3]],
+          centerPt: { id: 'O', p: mk(0, 0) },
+          midEdge: [0, 1],
+          angleTriple: [0, 1, 3],
+          isSolid: false,
+          isCircle: false
+        };
+      }
+
+      // Đường tròn phẳng nghiêng 32° trong không gian, tâm O, 2 đường kính vuông góc AB, CD
+      const rad = 1.25;
+      const tilt = (32 * Math.PI) / 180;
+      const mkC = (lx, ly) => ({
+        x: lx,
+        y: ly * Math.cos(tilt),
+        z: z0 + 0.7 + ly * Math.sin(tilt)
+      });
+      const circlePts = [];
+      for (let i = 0; i < 48; i++) {
+        const a = (i * Math.PI * 2) / 48;
+        circlePts.push(mkC(rad * Math.cos(a), rad * Math.sin(a)));
+      }
+      const verts = [
+        { id: 'A', p: mkC(-rad, 0) },
+        { id: 'B', p: mkC(rad, 0) },
+        { id: 'C', p: mkC(0, -rad) },
+        { id: 'D', p: mkC(0, rad) }
+      ];
+      return {
+        verts,
+        circlePts,
+        faces: [],
+        edges: [[0, 1], [2, 3]], // 2 đường kính vuông góc AB, CD
+        centerPt: { id: 'O', p: mkC(0, 0) },
+        midEdge: [0, 1], // Trung điểm O của AB (hoặc M)
+        angleTriple: [0, 1, 3],
+        isSolid: false,
+        isCircle: true
+      };
+    }
+
+    // Tính pháp tuyến mặt ngoài (quy tắc bàn tay phải) để biết mặt nào nhìn thấy theo hướng nhìn viewDir
+    function getFaceNormal(face, verts) {
+      const p0 = verts[face[0]].p;
+      const p1 = verts[face[1]].p;
+      const p2 = verts[face[2]].p;
+      const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
+      const vx = p2.x - p0.x, vy = p2.y - p0.y, vz = p2.z - p0.z;
+      const nx = uy * vz - uz * vy;
+      const ny = uz * vx - ux * vz;
+      const nz = ux * vy - uy * vx;
+      const len = Math.hypot(nx, ny, nz) || 1;
+      return { x: nx / len, y: ny / len, z: nz / len };
+    }
+
+    function computeHiddenEdges(model, viewDir) {
+      const hidden = new Set();
+      if (!model.isSolid || !state.showHidden) return hidden;
+
+      const faceVisible = model.faces.map((f) => {
+        const n = getFaceNormal(f, model.verts);
+        return (n.x * viewDir.x + n.y * viewDir.y + n.z * viewDir.z) > 0.001;
+      });
+
+      model.edges.forEach(([a, b]) => {
+        let vis = false;
+        model.faces.forEach((f, fi) => {
+          if (f.includes(a) && f.includes(b) && faceVisible[fi]) vis = true;
+        });
+        if (!vis) hidden.add(a < b ? `${a}-${b}` : `${b}-${a}`);
+      });
+      return hidden;
+    }
+
+    /* ==========================================================================
+       TIỆN ÍCH VẼ 3D TRÊN CANVAS TRÁI
+       ========================================================================== */
+    function drawSeg3D(ctx, p1, p2, w, h, color, lw = 2, dashed = false) {
+      const a = projectCam3D(p1, w, h);
+      const b = projectCam3D(p2, w, h);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.sx, a.sy);
+      ctx.lineTo(b.sx, b.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawArrowMid(ctx, p1, p2, w, h, color) {
+      const a = projectCam3D(p1, w, h);
+      const b = projectCam3D(p2, w, h);
+      const mx = a.sx + (b.sx - a.sx) * 0.55;
+      const my = a.sy + (b.sy - a.sy) * 0.55;
+      const ang = Math.atan2(b.sy - a.sy, b.sx - a.sx);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(mx, my);
+      ctx.lineTo(mx - 7 * Math.cos(ang - 0.45), my - 7 * Math.sin(ang - 0.45));
+      ctx.lineTo(mx - 7 * Math.cos(ang + 0.45), my - 7 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPoly3D(ctx, pts, w, h, fill, stroke = null, lw = 1.2) {
+      const p2 = pts.map((p) => projectCam3D(p, w, h));
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(p2[0].sx, p2[0].sy);
+      for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].sx, p2[i].sy);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawDot3D(ctx, pt, w, h, r, color) {
+      const p = projectCam3D(pt, w, h);
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawLabel3D(ctx, pt, text, w, h, ox = 7, oy = -7, color = '#0f172a') {
+      if (!state.showLabels) return;
+      const p = projectCam3D(pt, w, h);
+      ctx.save();
+      ctx.font = 'italic bold 14px Georgia, serif';
+      if (state.style === 'realistic') {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeText(text, p.sx + ox, p.sy + oy);
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(text, p.sx + ox, p.sy + oy);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       RENDER KHUNG TRÁI: KHÔNG GIAN 3D (H -> H' TRÊN (α))
+       ========================================================================== */
+    function render3D(model, u) {
+      const w = canvas3D.clientWidth;
+      const h = canvas3D.clientHeight;
+      const ctx = ctx3D;
+      const isReal = state.style === 'realistic';
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. NỀN KHÔNG GIAN
+      if (isReal) {
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.25, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bg.addColorStop(0, '#1e293b');
+        bg.addColorStop(0.6, '#0f172a');
+        bg.addColorStop(1, '#020617');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. MẶT PHẲNG CHIẾU (α): z = 0
+      const px = 3.8, py = 3.2;
+      const planePts = [
+        { x: -px, y: -py, z: 0 },
+        { x: px, y: -py, z: 0 },
+        { x: px, y: py, z: 0 },
+        { x: -px, y: py, z: 0 }
+      ];
+      drawPoly3D(
+        ctx, planePts, w, h,
+        isReal ? 'rgba(30, 41, 59, 0.85)' : 'rgba(248, 250, 252, 0.96)',
+        isReal ? 'rgba(56, 189, 248, 0.5)' : '#475569',
+        1.6
+      );
+
+      // Lưới tọa độ mờ trên (α)
+      const gridCol = isReal ? 'rgba(148, 163, 184, 0.14)' : 'rgba(203, 213, 225, 0.55)';
+      for (let gx = -3; gx <= 3; gx++) {
+        drawSeg3D(ctx, { x: gx, y: -py, z: 0 }, { x: gx, y: py, z: 0 }, w, h, gridCol, 1);
+      }
+      for (let gy = -3; gy <= 3; gy++) {
+        drawSeg3D(ctx, { x: -px, y: gy, z: 0 }, { x: px, y: gy, z: 0 }, w, h, gridCol, 1);
+      }
+      drawLabel3D(ctx, { x: -3.4, y: -2.8, z: 0 }, '(α)', w, h, 4, -4, isReal ? '#38bdf8' : '#0284c7');
+
+      // 3. MŨI TÊN CHỈ PHƯƠNG CHIẾU Δ BÊN CẠNH MẶT PHẲNG
+      const dBase = { x: -3.1, y: 1.8, z: 0.2 };
+      const dTop = { x: dBase.x + u.x * 2.2, y: dBase.y + u.y * 2.2, z: dBase.z + u.z * 2.2 };
+      drawSeg3D(ctx, dTop, dBase, w, h, isReal ? '#fbbf24' : '#ea580c', 2.4);
+      drawArrowMid(ctx, dTop, dBase, w, h, isReal ? '#fbbf24' : '#ea580c');
+      drawLabel3D(ctx, dTop, 'Δ', w, h, -16, 4, isReal ? '#fbbf24' : '#ea580c');
+
+      // 4. TÍNH HÌNH CHIẾU H' TRÊN (α)
+      const projVerts = model.verts.map((v) => ({ id: v.id + "'", p: projectToAlpha(v.p, u) }));
+      const hiddenProj = computeHiddenEdges(model, u);
+
+      // Vẽ bóng đổ / hình chiếu H' trên (α)
+      if (model.isCircle) {
+        const projCircle = model.circlePts.map((p) => projectToAlpha(p, u));
+        drawPoly3D(ctx, projCircle, w, h, isReal ? 'rgba(15, 23, 42, 0.5)' : 'rgba(224, 242, 254, 0.45)', isReal ? '#38bdf8' : '#0284c7', 2.2);
+      } else {
+        if (isReal) {
+          model.faces.forEach((f) => {
+            drawPoly3D(ctx, f.map((i) => projVerts[i].p), w, h, 'rgba(2, 6, 23, 0.35)', null);
+          });
+        }
+        model.edges.forEach(([a, b]) => {
+          const isHid = hiddenProj.has(a < b ? `${a}-${b}` : `${b}-${a}`);
+          drawSeg3D(ctx, projVerts[a].p, projVerts[b].p, w, h, isReal ? '#38bdf8' : '#0284c7', 2.1, isHid);
+        });
+      }
+
+      // 5. TIA CHIẾU SONG SONG TỪ CÁC ĐỈNH (NẾU BẬT)
+      if (state.showRays) {
+        const rayCol = isReal ? 'rgba(251, 191, 36, 0.42)' : 'rgba(234, 88, 12, 0.45)';
+        model.verts.forEach((v, i) => {
+          drawSeg3D(ctx, v.p, projVerts[i].p, w, h, rayCol, 1.2, true);
+          drawArrowMid(ctx, v.p, projVerts[i].p, w, h, rayCol);
+        });
+      }
+
+      // 6. VẼ VẬT THỂ KHÔNG GIAN H (CÓ TÔ BÓNG Ở CHẾ ĐỘ CHÂN THỰC)
+      if (model.isCircle) {
+        drawPoly3D(ctx, model.circlePts, w, h, isReal ? 'rgba(56, 189, 248, 0.35)' : 'rgba(219, 234, 254, 0.4)', isReal ? '#e2e8f0' : '#0f172a', 2.3);
+        model.edges.forEach(([a, b]) => {
+          drawSeg3D(ctx, model.verts[a].p, model.verts[b].p, w, h, isReal ? '#f8fafc' : '#334155', 1.6, true);
+        });
+      } else {
+        // Tô bóng mặt ở chế độ Chân thực theo tích vô hướng pháp tuyến và hướng sáng u
+        if (isReal) {
+          const sortedFaces = model.faces.map((f) => {
+            const avgDepth = f.reduce((s, idx) => s + projectCam3D(model.verts[idx].p, w, h).depth, 0) / f.length;
+            return { f, avgDepth };
+          }).sort((a, b) => b.avgDepth - a.avgDepth);
+
+          sortedFaces.forEach(({ f }) => {
+            const n = getFaceNormal(f, model.verts);
+            const lit = Math.max(0.25, 0.45 + 0.55 * (n.x * u.x + n.y * u.y + n.z * u.z));
+            const r = Math.round(56 * lit), g = Math.round(189 * lit), b = Math.round(248 * lit);
+            drawPoly3D(ctx, f.map((i) => model.verts[i].p), w, h, `rgba(${r},${g},${b},0.48)`, 'rgba(255,255,255,0.2)', 1);
+          });
+        }
+
+        // Tính cạnh khuất theo góc nhìn Camera 3D
+        const yaw = state.topView ? 0 : cam.yaw;
+        const pitch = state.topView ? 1.54 : cam.pitch;
+        const camDir = {
+          x: Math.sin(yaw) * Math.cos(pitch),
+          y: -Math.cos(yaw) * Math.cos(pitch),
+          z: Math.sin(pitch)
+        };
+        const hidden3D = computeHiddenEdges(model, camDir);
+
+        model.edges.forEach(([a, b]) => {
+          const isHid = hidden3D.has(a < b ? `${a}-${b}` : `${b}-${a}`);
+          drawSeg3D(ctx, model.verts[a].p, model.verts[b].p, w, h, isReal ? '#f8fafc' : '#0f172a', 2.2, isHid);
+        });
+      }
+
+      // 7. TRUNG ĐIỂM M VÀ HÌNH CHIẾU M'
+      const [mA, mB] = model.midEdge;
+      const pA = model.verts[mA].p, pB = model.verts[mB].p;
+      const M = { x: (pA.x + pB.x) * 0.5, y: (pA.y + pB.y) * 0.5, z: (pA.z + pB.z) * 0.5 };
+      const Mp = projectToAlpha(M, u);
+
+      if (state.showRays) drawSeg3D(ctx, M, Mp, w, h, '#dc2626', 1.4, true);
+      drawDot3D(ctx, M, w, h, 5, '#dc2626');
+      drawDot3D(ctx, Mp, w, h, 4.5, '#dc2626');
+      drawLabel3D(ctx, M, model.isCircle ? 'O' : 'M', w, h, 7, -7, '#dc2626');
+      drawLabel3D(ctx, Mp, model.isCircle ? "O'" : "M'", w, h, 7, 13, '#dc2626');
+
+      // 8. NHÃN ĐỈNH
+      model.verts.forEach((v, i) => {
+        drawDot3D(ctx, v.p, w, h, 3.6, isReal ? '#38bdf8' : '#0f172a');
+        drawLabel3D(ctx, v.p, v.id, w, h, 6, -6, isReal ? '#e2e8f0' : '#0f172a');
+        drawLabel3D(ctx, projVerts[i].p, projVerts[i].id, w, h, 6, 13, isReal ? '#38bdf8' : '#0284c7');
+      });
+
+      document.getElementById('badge3D').classList.toggle('dark', isReal);
+    }
+
+    /* ==========================================================================
+       RENDER KHUNG PHẢI: TRANG GIẤY 2D - HÌNH BIỂU DIỄN H'' (ĐỒNG DẠNG VỚI H')
+       ========================================================================== */
+    function render2DPaper(model, u) {
+      const w = canvas2D.clientWidth;
+      const h = canvas2D.clientHeight;
+      const ctx = ctx2D;
+      const isReal = state.style === 'realistic';
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. NỀN TRANG GIẤY (VỞ Ô LY HỌC SINH Ở CHẾ ĐỘ CHÂN THỰC / TRẮNG TINH Ở SGK)
+      if (isReal) {
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, w, h);
+        // Lưới vở ô ly xanh nhạt
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.24)';
+        ctx.lineWidth = 1;
+        for (let x = 20; x < w; x += 22) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 20; y < h; y += 22) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        // Lề đỏ trang vở
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(36, 0); ctx.lineTo(36, h); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // 2. CHIẾU LÊN (α), CĂN TÂM, ÁP DỤNG PHÉP ĐỒNG DẠNG TỈ SỐ k & GÓC XOAY ψ
+      const projRaw = model.verts.map((v) => projectToAlpha(v.p, u));
+      const meanX = projRaw.reduce((s, p) => s + p.x, 0) / projRaw.length;
+      const meanY = projRaw.reduce((s, p) => s + p.y, 0) / projRaw.length;
+
+      const baseScale = Math.min(w, h) * 0.165;
+      const psi = (state.rotPsiDeg * Math.PI) / 180;
+      const cosP = Math.cos(psi), sinP = Math.sin(psi);
+
+      const map2D = (pt) => {
+        const dx = (pt.x - meanX) * state.scaleK;
+        const dy = (pt.y - meanY) * state.scaleK;
+        const rx = dx * cosP - dy * sinP;
+        const ry = dx * sinP + dy * cosP;
+        return {
+          x: w * 0.52 + rx * baseScale,
+          y: h * 0.52 - ry * baseScale
+        };
+      };
+
+      const pts2D = projRaw.map(map2D);
+      const hidden2D = computeHiddenEdges(model, u);
+      const inkColor = isReal ? '#1e3a8a' : '#0f172a';
+
+      // 3. VẼ HÌNH BIỂU DIỄN H''
+      if (model.isCircle) {
+        const ellPts = model.circlePts.map((p) => map2D(projectToAlpha(p, u)));
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(ellPts[0].x, ellPts[0].y);
+        for (let i = 1; i < ellPts.length; i++) ctx.lineTo(ellPts[i].x, ellPts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = isReal ? 'rgba(219, 234, 254, 0.28)' : 'rgba(241, 245, 249, 0.5)';
+        ctx.fill();
+        ctx.strokeStyle = inkColor;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.restore();
+
+        // 2 đường kính vuông góc biến thành 2 đường kính liên hợp của elip
+        model.edges.forEach(([a, b]) => {
+          ctx.save();
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pts2D[a].x, pts2D[a].y);
+          ctx.lineTo(pts2D[b].x, pts2D[b].y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        // Vẽ đường phụ (nếu có, như đường chéo đáy hình chóp / hình vuông)
+        if (model.auxEdges) {
+          model.auxEdges.forEach(([a, b]) => {
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(pts2D[a].x, pts2D[a].y);
+            ctx.lineTo(pts2D[b].x, pts2D[b].y);
+            ctx.stroke();
+            ctx.restore();
+          });
+        }
+
+        // Vẽ 12 cạnh với nét liền / nét đứt chuẩn xác theo phương chiếu Δ
+        model.edges.forEach(([a, b]) => {
+          const isHid = hidden2D.has(a < b ? `${a}-${b}` : `${b}-${a}`);
+          ctx.save();
+          ctx.strokeStyle = inkColor;
+          ctx.lineWidth = isHid ? 1.8 : 2.4;
+          ctx.lineCap = 'round';
+          if (isHid) ctx.setLineDash([6, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pts2D[a].x, pts2D[a].y);
+          ctx.lineTo(pts2D[b].x, pts2D[b].y);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // 4. VẼ TRUNG ĐIỂM M'' VÀ KÝ HIỆU BẰNG NHAU TRÊN A''M'' VÀ M''B''
+      const [mA, mB] = model.midEdge;
+      const pA = pts2D[mA], pB = pts2D[mB];
+      const pM = { x: (pA.x + pB.x) * 0.5, y: (pA.y + pB.y) * 0.5 };
+
+      // Vạch bằng nhau
+      const drawTick = (p1, p2) => {
+        const mx = (p1.x + p2.x) * 0.5, my = (p1.y + p2.y) * 0.5;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const l = Math.hypot(dx, dy) || 1;
+        const nx = -dy / l * 5, ny = dx / l * 5;
+        ctx.save();
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mx - nx, my - ny);
+        ctx.lineTo(mx + nx, my + ny);
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawTick(pA, pM);
+      drawTick(pM, pB);
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(pM.x, pM.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nhãn đỉnh A'', B'', ... và M''
+      if (state.showLabels) {
+        ctx.font = 'italic bold 14px Georgia, serif';
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText(model.isCircle ? "O''" : "M''", pM.x + 7, pM.y - 6);
+
+        model.verts.forEach((v, i) => {
+          ctx.fillStyle = inkColor;
+          ctx.beginPath();
+          ctx.arc(pts2D[i].x, pts2D[i].y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillText(v.id + "''", pts2D[i].x + 6, pts2D[i].y - 6);
+        });
+      }
+
+      // 5. THANH THƯỚC TỈ LỆ k Ở GÓC DƯỚI PHẢI TRANG GIẤY
+      const barLen = 60 * state.scaleK;
+      const bx = w - barLen - 20;
+      const by = h - 22;
+      ctx.save();
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + barLen, by);
+      ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by + 5);
+      ctx.moveTo(bx + barLen, by - 5); ctx.lineTo(bx + barLen, by + 5);
+      ctx.stroke();
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Tỉ lệ k = ${state.scaleK.toFixed(2)}`, bx + barLen * 0.5, by - 8);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       CẬP NHẬT BẢNG SỐ LIỆU KIỂM CHỨNG THỜI GIAN THỰC
+       ========================================================================== */
+    function updateMetrics(model, u) {
+      document.getElementById('mVecU').textContent = `(${u.x.toFixed(2)}; ${u.y.toFixed(2)}; ${u.z.toFixed(2)})`;
+      document.getElementById('mTheta').textContent = `${state.thetaDeg}°`;
+      document.getElementById('mScaleK').textContent = state.scaleK.toFixed(2);
+      document.getElementById('paperHint').textContent = `Tỉ số đồng dạng k = ${state.scaleK.toFixed(2)} • Xoay ${state.rotPsiDeg}°`;
+
+      const [iA, iB] = model.midEdge;
+      const A = model.verts[iA].p, B = model.verts[iB].p;
+      const Ap = projectToAlpha(A, u), Bp = projectToAlpha(B, u);
+
+      const len3D = dist3D(A, B);
+      const lenProj = dist2D(Ap, Bp);
+      const lenPaper = lenProj * state.scaleK;
+      document.getElementById('mLenChain').textContent = `${len3D.toFixed(2)} → ${lenProj.toFixed(2)} → ${lenPaper.toFixed(2)}`;
+
+      // Góc vuông gốc (ví dụ DAB = 90°) trên hình biểu diễn
+      const [t0, t1, t2] = model.angleTriple;
+      const p0 = projectToAlpha(model.verts[t0].p, u);
+      const p1 = projectToAlpha(model.verts[t1].p, u);
+      const p2 = projectToAlpha(model.verts[t2].p, u);
+      const ang = angle2DDeg(p0, p1, p2);
+      document.getElementById('mAngleDAB').innerHTML = `${ang.toFixed(1)}° <span class="pill-warn">Thay đổi theo Δ</span>`;
+    }
+
+    function renderAll() {
+      const u = getProjDir();
+      const model = buildModel(state.model);
+      render3D(model, u);
+      render2DPaper(model, u);
+      updateMetrics(model, u);
+    }
+
+    /* ==========================================================================
+       RESIZE 2 CANVAS SẮC NÉT 4K/RETINA VỚI RESIZEOBSERVER
+       ========================================================================== */
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [
+        { c: canvas3D, s: stage3D, ctx: ctx3D },
+        { c: canvas2D, s: stage2D, ctx: ctx2D }
+      ].forEach(({ c, s, ctx }) => {
+        const rect = s.getBoundingClientRect();
+        const w = Math.max(220, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        c.width = Math.floor(w * dpr);
+        c.height = Math.floor(h * dpr);
+        c.style.width = w + 'px';
+        c.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      renderAll();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvases).observe(stage3D);
+      new ResizeObserver(resizeCanvases).observe(stage2D);
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    /* ==========================================================================
+       XOAY CAMERA 3D & ZOOM BẰNG CHUỘT / CẢM ỨNG
+       ========================================================================== */
+    function startOrbit(x, y) {
+      if (state.topView) return;
+      cam.isDragging = true;
+      cam.lastX = x;
+      cam.lastY = y;
+      canvas3D.classList.add('dragging');
+    }
+
+    function moveOrbit(x, y) {
+      if (!cam.isDragging) return;
+      const dx = x - cam.lastX;
+      const dy = y - cam.lastY;
+      cam.lastX = x;
+      cam.lastY = y;
+      cam.yaw -= dx * 0.008;
+      cam.pitch = Math.max(0.05, Math.min(1.52, cam.pitch + dy * 0.008));
+      renderAll();
+    }
+
+    function endOrbit() {
+      cam.isDragging = false;
+      canvas3D.classList.remove('dragging');
+    }
+
+    canvas3D.addEventListener('mousedown', (e) => startOrbit(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => moveOrbit(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endOrbit);
+
+    canvas3D.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startOrbit(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas3D.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && cam.isDragging) {
+        moveOrbit(e.touches[0].clientX, e.touches[0].clientY);
+        e.preventDefault();
+      }
+    }, { passive: false });
+    window.addEventListener('touchend', endOrbit);
+
+    canvas3D.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      cam.dist = Math.max(6.5, Math.min(18.0, cam.dist + e.deltaY * 0.008));
+      renderAll();
+    }, { passive: false });
+
+    /* ==========================================================================
+       VÒNG LẶP CHẠY TỰ ĐỘNG (PLAY / PAUSE)
+       ========================================================================== */
+    let lastTs = 0;
+    function animLoop(ts) {
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      if (state.isPlaying) {
+        state.animTime += dt;
+        state.phiDeg = Math.round(((state.animTime * 28 + 180) % 360) - 180);
+        state.thetaDeg = Math.round(60 + Math.sin(state.animTime * 0.9) * 18);
+        state.scaleK = +(1.0 + Math.sin(state.animTime * 1.2) * 0.28).toFixed(2);
+        syncSliders();
+        renderAll();
+      }
+      requestAnimationFrame(animLoop);
+    }
+
+    /* ==========================================================================
+       GẮN SỰ KIỆN CHO TẤT CẢ NÚT ĐIỀU KHIỂN & THANH TRƯỢT
+       ========================================================================== */
+    function syncSliders() {
+      document.getElementById('sliderTheta').value = state.thetaDeg;
+      document.getElementById('sliderPhi').value = state.phiDeg;
+      document.getElementById('sliderK').value = state.scaleK;
+      document.getElementById('sliderPsi').value = state.rotPsiDeg;
+      document.getElementById('valTheta').textContent = `${state.thetaDeg}°`;
+      document.getElementById('valPhi').textContent = `${state.phiDeg}°`;
+      document.getElementById('valK').textContent = state.scaleK.toFixed(2);
+      document.getElementById('valPsi').textContent = `${state.rotPsiDeg}°`;
+    }
+
+    function selectModel(m) {
+      state.model = m;
+      const map = {
+        cube: 'btnModelCube',
+        pyramid: 'btnModelPyramid',
+        prism: 'btnModelPrism',
+        square: 'btnModelSquare',
+        circle: 'btnModelCircle'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle('active', k === m);
+      });
+      renderAll();
+    }
+
+    document.getElementById('btnModelCube').addEventListener('click', () => selectModel('cube'));
+    document.getElementById('btnModelPyramid').addEventListener('click', () => selectModel('pyramid'));
+    document.getElementById('btnModelPrism').addEventListener('click', () => selectModel('prism'));
+    document.getElementById('btnModelSquare').addEventListener('click', () => selectModel('square'));
+    document.getElementById('btnModelCircle').addEventListener('click', () => selectModel('circle'));
+
+    // Chuyển đổi 2 chế độ: Chân thực <-> Sách giáo khoa
+    const btnStyleReal = document.getElementById('btnStyleReal');
+    const btnStyleBook = document.getElementById('btnStyleBook');
+    btnStyleReal.addEventListener('click', () => {
+      state.style = 'realistic';
+      btnStyleReal.classList.add('active');
+      btnStyleBook.classList.remove('active');
+      renderAll();
+    });
+    btnStyleBook.addEventListener('click', () => {
+      state.style = 'textbook';
+      btnStyleBook.classList.add('active');
+      btnStyleReal.classList.remove('active');
+      renderAll();
+    });
+
+    // Play / Pause & Reset
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    btnPlayPause.addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      btnPlayPause.textContent = state.isPlaying ? '⏸ Tạm dừng' : '▶ Chạy tự động';
+      btnPlayPause.classList.toggle('playing', state.isPlaying);
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      state.isPlaying = false;
+      btnPlayPause.textContent = '▶ Chạy tự động';
+      btnPlayPause.classList.remove('playing');
+      state.thetaDeg = 62;
+      state.phiDeg = 35;
+      state.scaleK = 1.00;
+      state.rotPsiDeg = 0;
+      state.topView = false;
+      document.getElementById('chkTopView').checked = false;
+      cam.yaw = -0.62; cam.pitch = 0.42; cam.dist = 11.5;
+      syncSliders();
+      renderAll();
+    });
+
+    // Sliders
+    document.getElementById('sliderTheta').addEventListener('input', (e) => { state.thetaDeg = parseInt(e.target.value, 10); syncSliders(); renderAll(); });
+    document.getElementById('sliderPhi').addEventListener('input', (e) => { state.phiDeg = parseInt(e.target.value, 10); syncSliders(); renderAll(); });
+    document.getElementById('sliderK').addEventListener('input', (e) => { state.scaleK = parseFloat(e.target.value); syncSliders(); renderAll(); });
+    document.getElementById('sliderPsi').addEventListener('input', (e) => { state.rotPsiDeg = parseInt(e.target.value, 10); syncSliders(); renderAll(); });
+
+    // Checkboxes
+    document.getElementById('chkRays').addEventListener('change', (e) => { state.showRays = e.target.checked; renderAll(); });
+    document.getElementById('chkHidden').addEventListener('change', (e) => { state.showHidden = e.target.checked; renderAll(); });
+    document.getElementById('chkLabels').addEventListener('change', (e) => { state.showLabels = e.target.checked; renderAll(); });
+    document.getElementById('chkTopView').addEventListener('change', (e) => { state.topView = e.target.checked; renderAll(); });
+
+    // Ẩn / Hiện Kiến thức & Phân tích
+    const btnToggleTheory = document.getElementById('btnToggleTheory');
+    const theoryWrapper = document.getElementById('theoryWrapper');
+    btnToggleTheory.addEventListener('click', () => {
+      state.theoryOpen = !state.theoryOpen;
+      theoryWrapper.classList.toggle('open', state.theoryOpen);
+      theoryWrapper.setAttribute('aria-hidden', String(!state.theoryOpen));
+      btnToggleTheory.textContent = state.theoryOpen ? '📕 Ẩn Kiến thức & Phân tích' : '📖 Hiện Kiến thức & Phân tích';
+      if (state.theoryOpen && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([theoryWrapper]);
+      }
+    });
+
+    // Toàn màn hình
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      setTimeout(resizeCanvases, 120);
+    });
+
+    // Thoát và đóng trình duyệt
+    const exitModal = document.getElementById('exitModal');
+    document.getElementById('btnExit').addEventListener('click', () => {
+      window.close();
+      setTimeout(() => {
+        if (!window.closed) exitModal.classList.add('show');
+      }, 150);
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => exitModal.classList.remove('show'));
+    exitModal.addEventListener('click', (e) => {
+      if (e.target === exitModal) exitModal.classList.remove('show');
+    });
+
+    // Khởi chạy ứng dụng
+    window.onload = () => {
+      syncSliders();
+      resizeCanvases();
+      requestAnimationFrame(animLoop);
+    };
+  </script>
+</body>
+</html>
