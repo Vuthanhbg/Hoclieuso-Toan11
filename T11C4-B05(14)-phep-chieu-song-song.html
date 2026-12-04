@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T11C04-Bài 05. Phép chiếu song song - Học Liệu Số</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: rgba(99, 102, 241, 0.2);
+            filter: blur(100px);
+            border-radius: 50%;
+            top: 10%;
+            left: 10%;
+            z-index: -1;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: rgba(236, 72, 153, 0.15);
+            filter: blur(100px);
+            border-radius: 50%;
+            bottom: 10%;
+            right: 10%;
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            background: linear-gradient(to right, #60a5fa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 35px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .card-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .card-grid { grid-template-columns: 1fr; }
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px; 
+            padding: 15px 12px; 
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-width: 0;
+        }
+
+        .glass-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.3);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+        
+        .image-frame {
+            width: 100%;
+            height: 140px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            background: url('https://via.placeholder.com/600x300/1e293b/ffffff?text=Đang+tải+ảnh...') center/cover no-repeat;
+        }
+        
+        .glass-box:hover .image-frame img {
+            transform: scale(1.05);
+        }
+
+        .glass-box h3 {
+            font-size: 0.9rem; 
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #f8fafc;
+            flex-grow: 1; 
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 5px; 
+            justify-content: center;
+            flex-wrap: nowrap;
+            margin-top: auto;
+        }
+
+        .btn-3d {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            font-weight: 600;
+            font-size: 0.75rem; 
+            padding: 8px 8px; 
+            border-radius: 6px;
+            box-shadow: 0 3px 0 #2e1065, 0 6px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.15s ease;
+            position: relative;
+            top: 0;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            flex: 1; 
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .btn-3d:hover {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            box-shadow: 0 3px 0 #2e1065, 0 8px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-3d:active {
+            top: 3px;
+            box-shadow: 0 0px 0 #2e1065, 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-3d.pink { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); box-shadow: 0 3px 0 #831843, 0 6px 8px rgba(0, 0, 0, 0.3); }
+        .btn-3d.pink:hover { background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%); box-shadow: 0 3px 0 #831843, 0 8px 12px rgba(236, 72, 153, 0.4); }
+        .btn-3d.pink:active { top: 3px; box-shadow: 0 0px 0 #831843, 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+        .btn-3d.green { background: linear-gradient(135deg, #10b981 0%, #047857 100%); box-shadow: 0 3px 0 #064e3b, 0 6px 8px rgba(0, 0, 0, 0.3); }
+        .btn-3d.green:hover { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); box-shadow: 0 3px 0 #064e3b, 0 8px 12px rgba(16, 185, 129, 0.4); }
+        .btn-3d.green:active { top: 3px; box-shadow: 0 0px 0 #064e3b, 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+        .btn-3d.orange { background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%); box-shadow: 0 3px 0 #78350f, 0 6px 8px rgba(0, 0, 0, 0.3); }
+        .btn-3d.orange:hover { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); box-shadow: 0 3px 0 #78350f, 0 8px 12px rgba(245, 158, 11, 0.4); }
+        .btn-3d.orange:active { top: 3px; box-shadow: 0 0px 0 #78350f, 0 2px 4px rgba(0, 0, 0, 0.2); }
+
+        /* Chân trang và Menu */
+        footer {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 25px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .footer-nav a {
+            text-decoration: none;
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .footer-nav a:hover {
+            background: rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.6);
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>HỆ THỐNG MÔ PHỎNG & HỌC LIỆU SỐ</h1>
+        <div class="subtitle">T11C04-Bài 05. Phép chiếu song song</div>
+        
+        <div class="card-grid">
+            
+            <!-- Ô 1 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>01.Mô phỏng Toán 11 Phép chiếu song song.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/01.Mô phỏng Toán 11 Phép chiếu song song.html" class="btn-3d sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 2 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>11.HĐ1-mo_phong_phep_chieu_song_song_H4_56.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/11.HĐ1-mo_phong_phep_chieu_song_song_H4_56.html" class="btn-3d pink sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 3 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>12.Dinh-nghia-phep-chieu-ss.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/12.Dinh-nghia-phep-chieu-ss.html" class="btn-3d green sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 4 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>13.KN-hinh_chieu_cua_hinh_H.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/13.KN-hinh_chieu_cua_hinh_H.html" class="btn-3d sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 5 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>21.HĐ2-phep_chieu_song_song_hd2.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/21.HĐ2-phep_chieu_song_song_hd2.html" class="btn-3d pink sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 6 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>22.tinh_chat_phep_chieu_song_song.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/22.tinh_chat_phep_chieu_song_song.html" class="btn-3d green sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 7 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>31.HĐ3-hinh_bieu_dien_hinh_lap_phuong.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/31.HĐ3-hinh_bieu_dien_hinh_lap_phuong.html" class="btn-3d sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 8 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>32.KN-hinh_bieu_dien_khong_gian.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/32.KN-hinh_bieu_dien_khong_gian.html" class="btn-3d pink sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 9 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>33-hinh_bieu_dien_hinh_phang_va_3_hinh_chieu.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/33-hinh_bieu_dien_hinh_phang_va_3_hinh_chieu.html" class="btn-3d green sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 10 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>34.VD2-ve_chu_cai_noi_3d.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/34.VD2-ve_chu_cai_noi_3d.html" class="btn-3d sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+            <!-- Ô 11 -->
+            <div class="glass-box">
+                <div class="image-frame"><img alt="Minh họa"></div>
+                <h3>41.BT-bai_4_34_bong_chiec_thang.html</h3>
+                <div class="btn-group">
+                    <a href="https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/41.BT-bai_4_34_bong_chiec_thang.html" class="btn-3d pink sim-link">Xem mô phỏng</a>
+                    <button class="btn-3d orange" onclick="copyDynamicLink(this)">Sao chép link</button>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <!-- Khu vực 5 liên kết điều hướng -->
+            <div class="footer-nav">
+                <a href="https://vuthanhbg.github.io/Hoclieuso/Hoclieusomontoan.html">🏠 Trang chủ</a>
+                <a href="javascript:history.back()">⬅ Trang trước</a>
+                <a href="javascript:history.forward()">Trang sau ➡</a>
+                <a href="https://vuthanhbg.github.io/Hoclieuso/tainguyen.html">🔗 Tài nguyên</a>
+                <a href="https://vuthanhbg.github.io/Hoclieuso/dangky.html">🔗 Đăng ký</a>
+            </div>
+
+            <div>
+                Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const boxes = document.querySelectorAll('.glass-box');
+            
+            boxes.forEach(box => {
+                const linkElement = box.querySelector('.sim-link');
+                const imgElement = box.querySelector('.image-frame img');
+
+                if (linkElement && imgElement && linkElement.href && !linkElement.href.includes("javascript:void") && linkElement.getAttribute('href') !== "#") {
+                    const url = linkElement.href;
+                    // Tự động load ảnh đại diện từ API
+                    imgElement.src = "https://image.thum.io/get/width/600/crop/300/" + url;
+                }
+            });
+        });
+
+        function copyDynamicLink(btnElement) {
+            const linkElement = btnElement.previousElementSibling;
+            
+            if (linkElement && linkElement.href && linkElement.getAttribute('href') !== "#") {
+                navigator.clipboard.writeText(linkElement.href).then(function() {
+                    const originalText = btnElement.innerText;
+                    btnElement.innerText = "Đã chép ✔";
+                    
+                    setTimeout(function() {
+                        btnElement.innerText = originalText;
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Không thể sao chép liên kết: ', err);
+                    alert("Đã có lỗi xảy ra khi sao chép liên kết.");
+                });
+            } else {
+                alert("Chưa có liên kết cho bài học này!");
+            }
+        }
+    </script>
+</body>
+</html>
