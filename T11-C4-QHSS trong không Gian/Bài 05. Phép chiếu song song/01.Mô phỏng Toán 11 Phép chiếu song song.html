@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Toán 11: Phép chiếu song song &amp; Công nghệ Goal-line</title>
+
+  <!-- Cấu hình và nạp duy nhất CDN MathJax 3 -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      startup: {
+        typeset: true
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <style>
+    /* ==========================================================================
+       BIẾN THIẾT KẾ & CẤU TRÚC CƠ BẢN (RESPONSIVE, TỐI ƯU MÁY CHIẾU & DI ĐỘNG)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #dbeafe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --accent: #0f766e;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       HEADER
+       ========================================================================== */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .app-header h1 {
+      font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-grade {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .problem-quote {
+      background: rgba(255, 255, 255, 0.1);
+      border-left: 4px solid #38bdf8;
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: clamp(0.9rem, 1.2vw, 1rem);
+      color: #e2e8f0;
+    }
+
+    .problem-quote strong {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       TOOLBAR (THANH ĐIỀU KHIỂN CHÍNH)
+       ========================================================================== */
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .toolbar-group:last-child {
+      border-right: none;
+      padding-right: 0;
+      margin-left: auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28);
+    }
+
+    .btn-play {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+
+    .btn-play:hover {
+      background: #15803d;
+      border-color: #166534;
+    }
+
+    .btn-play.playing {
+      background: #d97706;
+      border-color: #b45309;
+    }
+
+    .btn-preset {
+      background: #f8fafc;
+      color: #1e293b;
+      font-size: 0.84rem;
+    }
+
+    .btn-preset.active-preset {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
+    .btn-solution {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+
+    .btn-solution:hover {
+      background: #115e59;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background: #fff5f5;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    /* ==========================================================================
+       CẢNH BÁO PHÉP CHIẾU XIÊN (HIỆN KHI PHI != 90)
+       ========================================================================== */
+    .oblique-warning {
+      display: none;
+      background: var(--warning-bg);
+      border: 1px solid #f59e0b;
+      border-left: 5px solid #d97706;
+      color: #78350f;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .oblique-warning.visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       KHU VỰC MÔ PHỎNG CANVAS (65% TRÁI - 35% PHẢI)
+       ========================================================================== */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 65%) minmax(0, 35%);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-header {
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .canvas-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #ffffff;
+      touch-action: none; /* Hỗ trợ kéo thả mượt trên màn hình cảm ứng */
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #mainCanvas {
+      cursor: grab;
+    }
+
+    #mainCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    .coord-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* ==========================================================================
+       BẢNG THANH TRƯỢT ĐIỀU CHỈNH THAM SỐ
+       ========================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 5px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px 20px;
+    }
+
+    .slider-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .slider-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn-mini {
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       THÔNG SỐ TRỰC TIẾP & CÔNG THỨC TOÁN HỌC
+       ========================================================================== */
+    .info-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 16px;
+    }
+
+    .metrics-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    .metrics-table th,
+    .metrics-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+    }
+
+    .metrics-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 56%;
+    }
+
+    .metrics-table td {
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .verdict-goal {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .verdict-nogoal {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .formula-box p {
+      margin-bottom: 8px;
+      font-size: 0.93rem;
+    }
+
+    .formula-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legend-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 6px 14px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      list-style: none;
+    }
+
+    .legend-list li {
+      padding: 4px 0;
+    }
+
+    /* ==========================================================================
+       LỜI GIẢI CHI TIẾT (MẶC ĐỊNH ẨN, MỞ MƯỢT MÀ)
+       ========================================================================== */
+    .solution-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s ease;
+    }
+
+    .solution-wrapper.open {
+      grid-template-rows: 1fr;
+    }
+
+    .solution-inner {
+      overflow: hidden;
+    }
+
+    .solution-card {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-left: 5px solid #16a34a;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .solution-card h2 {
+      color: #166534;
+      font-size: 1.12rem;
+      margin-bottom: 12px;
+    }
+
+    .solution-steps {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.96rem;
+    }
+
+    .solution-highlight {
+      margin-top: 12px;
+      background: #ffffff;
+      border: 1px dashed #16a34a;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-weight: 600;
+      color: #14532d;
+    }
+
+    /* ==========================================================================
+       GỢI Ý SƯ PHẠM CHO GIÁO VIÊN
+       ========================================================================== */
+    .pedagogy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pedagogy-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .pedagogy-q {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pedagogy-q:hover {
+      background: #eef2ff;
+    }
+
+    .pedagogy-arrow {
+      font-size: 0.8rem;
+      color: var(--primary);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .pedagogy-item.open .pedagogy-arrow {
+      transform: rotate(180deg);
+    }
+
+    .pedagogy-a {
+      display: none;
+      padding: 0 16px 14px 16px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background: #ffffff;
+      padding-top: 10px;
+    }
+
+    .pedagogy-item.open .pedagogy-a {
+      display: block;
+    }
+
+    /* ==========================================================================
+       FOOTER BẮT BUỘC
+       ========================================================================== */
+    .app-footer {
+      text-align: center;
+      padding: 16px 20px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    /* ==========================================================================
+       MODAL HƯỚNG DẪN ĐÓNG TRÌNH DUYỆT (KHÔNG DÙNG ALERT)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrapper {
+        height: 360px;
+      }
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .toolbar-group {
+        border-right: none;
+        padding-right: 0;
+      }
+      .toolbar-group:last-child {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app-container {
+        padding: 10px;
+      }
+      .canvas-wrapper {
+        height: 310px;
+      }
+      .btn {
+        font-size: 0.82rem;
+        padding: 7px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appRoot">
+    <!-- 1. HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1>Mô phỏng Toán 11: Phép chiếu song song &amp; Công nghệ Goal-line</h1>
+        <span class="badge-grade">Hình học không gian 11 &bull; GDPT 2018</span>
+      </div>
+      <div class="problem-quote">
+        <strong>Đề bài:</strong> &ldquo;Trong bóng đá, công nghệ Goal-line được sử dụng để xác định xem bóng đã hoàn toàn vượt qua vạch vôi hay chưa, từ đó giúp trọng tài đưa ra quyết định về một bàn thắng có được ghi hay không. <em>Yếu tố hình học nào cho ta biết quả bóng đã vượt qua vạch vôi hay chưa?</em>&rdquo;
+      </div>
+    </header>
+
+    <!-- 2. THANH ĐIỀU KHIỂN CHÍNH (TOOLBAR) -->
+    <nav class="toolbar" aria-label="Thanh điều khiển mô phỏng">
+      <div class="toolbar-group">
+        <button id="btnModeRealistic" class="btn active" type="button">🏟️ Chế độ Chân thực</button>
+        <button id="btnModeTextbook" class="btn" type="button">📐 Chế độ Sách giáo khoa</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btnPlayPause" class="btn btn-play" type="button">▶ Chạy</button>
+        <button id="btnReset" class="btn" type="button">↺ Đặt lại</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btnPreset1" class="btn btn-preset active-preset" type="button">1. Bàn thắng rõ ràng</button>
+        <button id="btnPreset2" class="btn btn-preset" type="button">2. Tranh cãi (sát mép vạch)</button>
+        <button id="btnPreset3" class="btn btn-preset" type="button">3. Bóng đập xà ngang</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btnToggleSolution" class="btn btn-solution" type="button">📖 Hiện Lời giải</button>
+        <button id="btnFullscreen" class="btn" type="button">⛶ Toàn màn hình</button>
+        <button id="btnExit" class="btn btn-danger-outline" type="button">✕ Thoát và đóng trình duyệt</button>
+      </div>
+    </nav>
+
+    <!-- CẢNH BÁO KHI PHÉP CHIẾU XIÊN (PHI != 90°) -->
+    <div id="obliqueWarning" class="oblique-warning" role="alert">
+      <div>
+        <strong>⚠️ Cảnh báo sư phạm (Phép chiếu xiên $\varphi \neq 90^\circ$):</strong>
+        Khi tia chiếu không vuông góc với mặt sân, vị trí hình chiếu xiên $x_{H'} = x_O + z_O \cot\varphi$ bị dịch chuyển theo độ cao $z_O$, gây <strong>ảo giác thị giác / sai lệch phán quyết</strong>! Công nghệ Goal-line bắt buộc dùng <strong>phép chiếu vuông góc ($\varphi = 90^\circ$)</strong>.
+      </div>
+      <button id="btnFixOrthoTop" class="btn-mini" type="button">Đưa về 90° - Vuông góc</button>
+    </div>
+
+    <!-- 3. KHU VỰC MÔ PHỎNG TƯƠNG TÁC (2 CANVAS CẠNH NHAU) -->
+    <section class="sim-grid" aria-label="Khu vực mô phỏng trực quan">
+      <!-- KHUNG TRÁI (~65%): Góc nhìn chính Oxz -->
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <span class="canvas-title">Góc nhìn chính: Mặt cắt đứng $Oxz$ vuông góc vạch vôi</span>
+          <span class="canvas-hint">👆 Kéo thả quả bóng trực tiếp</span>
+        </div>
+        <div class="canvas-wrapper" id="mainCanvasWrapper">
+          <canvas id="mainCanvas"></canvas>
+          <div id="mainTooltip" class="coord-tooltip"></div>
+        </div>
+      </div>
+
+      <!-- KHUNG PHẢI (~35%): Camera Goal-line nhìn từ trên xuống -->
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <span class="canvas-title">Camera Goal-line: Nhìn thẳng từ trên xuống $(P)$</span>
+          <span class="canvas-hint">Hình chiếu trên mặt sân</span>
+        </div>
+        <div class="canvas-wrapper" id="topCanvasWrapper">
+          <canvas id="topCanvas"></canvas>
+          <div id="topTooltip" class="coord-tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BẢNG THANH TRƯỢT ĐIỀU CHỈNH THAM SỐ -->
+    <section class="card" aria-label="Điều chỉnh tham số">
+      <h2 class="section-title">Điều chỉnh tham số hình học</h2>
+      <div class="sliders-grid">
+        <!-- x_O -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <label for="sliderXo">Vị trí ngang tâm bóng $x_O$</label>
+            <span class="slider-val" id="valXo">+16.0 cm</span>
+          </div>
+          <input type="range" id="sliderXo" min="-35" max="45" step="0.5" value="16" />
+          <div class="slider-sub">
+            <span>-35 cm (Ngoài sân)</span>
+            <span>+45 cm (Trong gôn)</span>
+          </div>
+        </div>
+
+        <!-- z_O -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <label for="sliderZo">Độ cao tâm bóng $z_O$</label>
+            <span class="slider-val" id="valZo">95.0 cm</span>
+          </div>
+          <input type="range" id="sliderZo" min="11" max="180" step="1" value="95" />
+          <div class="slider-sub">
+            <span id="minZoLabel">11 cm (Chạm đất)</span>
+            <span>180 cm (Gần xà ngang)</span>
+          </div>
+        </div>
+
+        <!-- R -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <label for="sliderR">Bán kính quả bóng $R$</label>
+            <span class="slider-val" id="valR">11.0 cm</span>
+          </div>
+          <input type="range" id="sliderR" min="8" max="15" step="0.5" value="11" />
+          <div class="slider-sub">
+            <span>8 cm</span>
+            <span>Chuẩn FIFA: 11 cm</span>
+            <span>15 cm</span>
+          </div>
+        </div>
+
+        <!-- w -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <label for="sliderW">Bề rộng vạch vôi $w$</label>
+            <span class="slider-val" id="valW">12.0 cm</span>
+          </div>
+          <input type="range" id="sliderW" min="8" max="16" step="0.5" value="12" />
+          <div class="slider-sub">
+            <span>8 cm</span>
+            <span>Chuẩn FIFA: 12 cm</span>
+            <span>16 cm</span>
+          </div>
+        </div>
+
+        <!-- phi -->
+        <div class="slider-item">
+          <div class="slider-label-row">
+            <label for="sliderPhi">Góc phương chiếu $\varphi$</label>
+            <span class="slider-val" id="valPhi">90°</span>
+          </div>
+          <input type="range" id="sliderPhi" min="65" max="115" step="1" value="90" />
+          <div class="slider-sub">
+            <span>65° (Xiên)</span>
+            <button type="button" id="btnSetOrtho" class="btn-mini">Đưa về 90° - Vuông góc</button>
+            <span>115°</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THÔNG SỐ TRỰC TIẾP, CÔNG THỨC & GIẢI THÍCH BIẾN -->
+    <section class="info-grid" aria-label="Thông số và công thức toán học">
+      <!-- Bảng số liệu trực tiếp -->
+      <div class="card">
+        <h2 class="section-title">Bảng số liệu trực tiếp</h2>
+        <table class="metrics-table">
+          <tbody>
+            <tr>
+              <th>Tọa độ tâm bóng $O(x_O;\, z_O)$</th>
+              <td id="metricO">(+16.0; 95.0) cm</td>
+            </tr>
+            <tr>
+              <th>Bán kính $R$ &amp; Đường kính $D = 2R$</th>
+              <td id="metricRD">R = 11.0 cm &bull; D = 22.0 cm</td>
+            </tr>
+            <tr>
+              <th>Bề rộng vạch vôi $w$</th>
+              <td id="metricW">12.0 cm</td>
+            </tr>
+            <tr>
+              <th>Tâm hình chiếu vuông góc $H(x_O;\, 0)$</th>
+              <td id="metricH">(+16.0; 0) cm</td>
+            </tr>
+            <tr id="rowObliqueMetric" style="display: none; background: #fffbeb;">
+              <th>Tâm hình chiếu xiên $H'(x_{H'};\, 0)$</th>
+              <td id="metricHPrime" style="color: #b45309;">—</td>
+            </tr>
+            <tr>
+              <th>Khoảng vượt mép trong $\delta = x_O - R$</th>
+              <td id="metricDelta">+5.0 cm</td>
+            </tr>
+            <tr>
+              <th>Tỉ lệ đường kính bóng đã qua vạch vôi</th>
+              <td id="metricPct">100.0%</td>
+            </tr>
+            <tr>
+              <th>Phán quyết công nghệ Goal-line</th>
+              <td id="metricVerdict">
+                <span class="verdict-pill verdict-goal">✔ BÀN THẮNG (GOAL!)</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Hộp công thức toán học & Giải thích biến -->
+      <div class="card">
+        <h2 class="section-title">Công thức &amp; Giải thích đại lượng</h2>
+        <div class="formula-box">
+          <p><strong>1. Điều kiện bàn thắng (Phép chiếu vuông góc lên mặt sân $(P)$):</strong></p>
+          $$\delta = x_O - R > 0 \iff x_O > R$$
+          <p><strong>2. Nếu dùng phép chiếu xiên tạo góc $\varphi$ với mặt sân:</strong></p>
+          $$x_{H'} = x_O + z_O \cot\varphi \quad (\text{phụ thuộc độ cao } z_O \implies \text{gây sai số})$$
+        </div>
+        <ul class="legend-list">
+          <li><strong>$O(x_O;\, z_O)$:</strong> Tâm quả bóng hình cầu (cm).</li>
+          <li><strong>$H(x_O;\, 0)$:</strong> Hình chiếu vuông góc của $O$ lên $(P)$ (cm).</li>
+          <li><strong>$(P)$:</strong> Mặt phẳng mặt sân cỏ (mặt phẳng chiếu).</li>
+          <li><strong>$R$:</strong> Bán kính quả bóng (cm).</li>
+          <li><strong>$w$:</strong> Bề rộng vạch vôi khung thành (cm).</li>
+          <li><strong>$x_O$:</strong> Hoành độ tâm bóng so với mép trong vạch vôi $x=0$ (cm).</li>
+          <li><strong>$z_O$:</strong> Độ cao tâm bóng so với mặt sân $(P)$ (cm).</li>
+          <li><strong>$\delta = x_O - R$:</strong> Khoảng cách từ mép sau của bóng tới mép trong vạch vôi (cm).</li>
+          <li><strong>$\varphi$:</strong> Góc giữa phương chiếu $\Delta$ và mặt sân $(P)$ (độ).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. LỜI GIẢI CHI TIẾT (MẶC ĐỊNH ẨN) -->
+    <div id="solutionWrapper" class="solution-wrapper" aria-hidden="true">
+      <div class="solution-inner">
+        <section class="solution-card">
+          <h2>📖 Lời giải chi tiết bài toán SGK Toán 11</h2>
+          <ol class="solution-steps">
+            <li>
+              <strong>Yếu tố hình học quyết định:</strong> Để biết quả bóng đã hoàn toàn vượt qua vạch vôi hay chưa, công nghệ Goal-line sử dụng <strong>hình chiếu vuông góc</strong> (một trường hợp đặc biệt của <strong>phép chiếu song song</strong> theo phương thẳng đứng vuông góc với mặt sân) của quả bóng lên mặt phẳng mặt sân $(P)$.
+            </li>
+            <li>
+              <strong>Hình dạng của hình chiếu:</strong> Quả bóng là một hình cầu tâm $O(x_O;\, z_O)$, bán kính $R$. Hình chiếu vuông góc của quả bóng lên mặt phẳng mặt sân $(P)$ là một <strong>hình tròn tâm $H(x_O;\, 0)$</strong> (với $H$ là hình chiếu vuông góc của $O$ trên $(P)$) và có cùng bán kính $R$.
+            </li>
+            <li>
+              <strong>Điều kiện công nhận bàn thắng:</strong> Bàn thắng được công nhận khi và chỉ khi <strong>toàn bộ hình tròn chiếu</strong> đó nằm hoàn toàn về phía bên trong vạch vôi (không có điểm chung nào với vạch vôi và phần sân ngoài). Chọn gốc tọa độ tại mép trong vạch vôi ($x = 0$), điều kiện này tương đương với khoảng cách từ tâm $H$ đến mép trong vạch vôi lớn hơn bán kính $R$:
+              $$x_O > R \iff \delta = x_O - R > 0.$$
+            </li>
+          </ol>
+          <div class="solution-highlight">
+            💡 Điểm mấu chốt: Nhờ tính chất của phép chiếu vuông góc theo phương thẳng đứng xuống mặt sân $(P)$, tọa độ hình chiếu $H(x_O;\, 0)$ và tiêu chí công nhận bàn thắng <strong>hoàn toàn không phụ thuộc vào độ cao $z_O$</strong> của quả bóng (dù bóng lăn sát cỏ hay bay sát xà ngang).
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 7. GỢI Ý SƯ PHẠM CHO GIÁO VIÊN -->
+    <section class="card" aria-label="Gợi ý sư phạm cho giáo viên">
+      <h2 class="section-title">Gợi ý sư phạm &amp; Câu hỏi tương tác trên lớp</h2>
+      <div class="pedagogy-list">
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>1. Nếu quả bóng đang bay cao gần xà ngang và ta giữ nguyên $x_O$, tăng/giảm độ cao $z_O$, hình chiếu vuông góc trên mặt sân thay đổi thế nào?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Hình chiếu vuông góc (hình tròn tâm $H(x_O;\,0)$, bán kính $R$) <strong>hoàn toàn không thay đổi</strong> vị trí lẫn kích thước. Giáo viên có thể kéo quả bóng thẳng đứng lên xuống trên Canvas để học sinh quan sát trực tiếp hai tia chiếu biên luôn giữ nguyên vị trí trên mặt sân.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>2. Khi bóng mới qua được 95% (chỉ còn $1\,\text{cm}$ đè lên vạch vôi, $\delta = -1\,\text{cm}$), bàn thắng có được công nhận không?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> <strong>Không!</strong> Theo luật FIFA, toàn bộ quả bóng (tức toàn bộ hình tròn chiếu trên mặt sân) phải vượt qua hoàn toàn mép trong vạch vôi ($\delta > 0$). Hãy bấm nút <em>"2. Tranh cãi (sát mép vạch)"</em> để học sinh thấy rõ phần màu đỏ đè lên vạch vôi trên Camera Goal-line.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>3. Điều gì xảy ra nếu ta quan sát từ góc xiên ($\varphi \ne 90^\circ$)? Tại sao trọng tài biên đứng lệch vị trí dễ nhìn nhầm bàn thắng?</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> Khi chiếu theo phương xiên góc $\varphi \neq 90^\circ$, tâm hình chiếu bị dịch chuyển thành $x_{H'} = x_O + z_O \cot\varphi$. Bóng càng ở cao ($z_O$ lớn), sai số $z_O \cot\varphi$ càng lớn khiến mắt người dễ thấy bóng như đã vào trong (hoặc chưa vào) dù thực tế ngược lại. Hãy kéo thanh trượt $\varphi$ để minh họa ngay trên lớp.
+          </div>
+        </div>
+
+        <div class="pedagogy-item">
+          <button type="button" class="pedagogy-q">
+            <span>4. Trong hình học không gian, phép chiếu vuông góc trong công nghệ Goal-line có phải là phép chiếu song song không? Xác định mặt phẳng chiếu và phương chiếu.</span>
+            <span class="pedagogy-arrow">▼</span>
+          </button>
+          <div class="pedagogy-a">
+            <strong>Gợi ý trả lời:</strong> <strong>Có.</strong> Phép chiếu vuông góc là trường hợp đặc biệt của phép chiếu song song. Trong bài toán này: <strong>mặt phẳng chiếu</strong> là mặt phẳng mặt sân cỏ $(P)$; <strong>phương chiếu</strong> là phương đường thẳng $\Delta$ thẳng đứng vuông góc với mặt phẳng $(P)$.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CHÂN TRANG (FOOTER) BẮT BUỘC -->
+    <footer class="app-footer">
+      © Tác giả: Vũ Trung Thành - Tổ Toán-Tin, THPT Bình Giang | Zalo: 0979791802
+    </footer>
+  </div>
+
+  <!-- MODAL LỊCH SỰ KHI TRÌNH DUYỆT CHẶN WINDOW.CLOSE() -->
+  <div id="exitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+    <div class="modal-box">
+      <h3 id="exitModalTitle">Đóng tab trình duyệt</h3>
+      <p>
+        Vì lý do bảo mật, trình duyệt không cho phép trang web tự đóng tab hiện tại.<br />
+        Thầy/Cô hoặc các em vui lòng nhấn tổ hợp phím <span class="kbd">Ctrl</span> + <span class="kbd">W</span> (hoặc <span class="kbd">⌘</span> + <span class="kbd">W</span> trên macOS) hoặc bấm dấu <strong>✕</strong> trên thanh tab để đóng.
+      </p>
+      <button id="btnCloseModal" class="btn active" type="button">Đã hiểu</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TRẠNG THÁI ỨNG DỤNG & THAM SỐ HÌNH HỌC
+       ========================================================================== */
+    const state = {
+      mode: 'realistic', // 'realistic' | 'textbook'
+      xO: 16.0,          // cm (-35 .. +45), x = 0 là mép trong vạch vôi
+      zO: 95.0,          // cm (R .. 180)
+      R: 11.0,           // cm (8 .. 15)
+      w: 12.0,           // cm (8 .. 16), vạch vôi từ x = -w đến x = 0
+      phi: 90,           // độ (65 .. 115), 90° là phép chiếu vuông góc
+      isPlaying: false,
+      activePreset: 1,
+      animTime: 0,
+      pulsePhase: 0,
+      isDragging: false,
+      solutionOpen: false
+    };
+
+    // Hệ tọa độ thế giới (cm) cho khung trái (Oxz)
+    const WORLD_MAIN = {
+      xMin: -48,
+      xMax: 62,
+      zMin: -28,
+      zMax: 205
+    };
+
+    // Hệ tọa độ thế giới (cm) cho khung phải (Top-down Oxy)
+    const WORLD_TOP = {
+      xMin: -36,
+      xMax: 44,
+      yMin: -42,
+      yMax: 42
+    };
+
+    // Tham chiếu DOM
+    const mainCanvas = document.getElementById('mainCanvas');
+    const topCanvas = document.getElementById('topCanvas');
+    const mainCtx = mainCanvas.getContext('2d');
+    const topCtx = topCanvas.getContext('2d');
+    const mainWrapper = document.getElementById('mainCanvasWrapper');
+    const topWrapper = document.getElementById('topCanvasWrapper');
+    const mainTooltip = document.getElementById('mainTooltip');
+    const topTooltip = document.getElementById('topTooltip');
+
+    const sliderXo = document.getElementById('sliderXo');
+    const sliderZo = document.getElementById('sliderZo');
+    const sliderR = document.getElementById('sliderR');
+    const sliderW = document.getElementById('sliderW');
+    const sliderPhi = document.getElementById('sliderPhi');
+
+    const valXo = document.getElementById('valXo');
+    const valZo = document.getElementById('valZo');
+    const valR = document.getElementById('valR');
+    const valW = document.getElementById('valW');
+    const valPhi = document.getElementById('valPhi');
+    const minZoLabel = document.getElementById('minZoLabel');
+
+    const obliqueWarning = document.getElementById('obliqueWarning');
+    const rowObliqueMetric = document.getElementById('rowObliqueMetric');
+
+    /* ==========================================================================
+       TIỆN ÍCH CHUYỂN ĐỔI TỌA ĐỘ & TÍNH TOÁN HÌNH HỌC
+       ========================================================================== */
+    function formatSigned(num, digits = 1) {
+      const fixed = num.toFixed(digits);
+      return num > 0 ? `+${fixed}` : fixed;
+    }
+
+    function getObliqueX(x, z, phiDeg) {
+      if (phiDeg === 90) return x;
+      const rad = (phiDeg * Math.PI) / 180;
+      const cot = 1 / Math.tan(rad);
+      return x + z * cot;
+    }
+
+    // Chuyển đổi World <-> Pixel cho Canvas chính (tỉ lệ đều để hình cầu luôn tròn)
+    function getMainTransform(width, height) {
+      const padL = 44, padR = 20, padT = 22, padB = 34;
+      const usableW = Math.max(100, width - padL - padR);
+      const usableH = Math.max(100, height - padT - padB);
+      const spanX = WORLD_MAIN.xMax - WORLD_MAIN.xMin;
+      const spanZ = WORLD_MAIN.zMax - WORLD_MAIN.zMin;
+      const scale = Math.min(usableW / spanX, usableH / spanZ);
+      const offsetX = padL + (usableW - spanX * scale) / 2;
+      const offsetY = padT + (usableH - spanZ * scale) / 2;
+
+      return {
+        scale,
+        toPxX: (x) => offsetX + (x - WORLD_MAIN.xMin) * scale,
+        toPxY: (z) => offsetY + (WORLD_MAIN.zMax - z) * scale,
+        toWorldX: (px) => WORLD_MAIN.xMin + (px - offsetX) / scale,
+        toWorldZ: (py) => WORLD_MAIN.zMax - (py - offsetY) / scale
+      };
+    }
+
+    // Chuyển đổi World <-> Pixel cho Canvas Top-down
+    function getTopTransform(width, height) {
+      const padL = 18, padR = 18, padT = 68, padB = 34;
+      const usableW = Math.max(80, width - padL - padR);
+      const usableH = Math.max(80, height - padT - padB);
+      const spanX = WORLD_TOP.xMax - WORLD_TOP.xMin;
+      const spanY = WORLD_TOP.yMax - WORLD_TOP.yMin;
+      const scale = Math.min(usableW / spanX, usableH / spanY);
+      const offsetX = padL + (usableW - spanX * scale) / 2;
+      const offsetY = padT + (usableH - spanY * scale) / 2;
+
+      return {
+        scale,
+        toPxX: (x) => offsetX + (x - WORLD_TOP.xMin) * scale,
+        toPxY: (y) => offsetY + (WORLD_TOP.yMax - y) * scale,
+        toWorldX: (px) => WORLD_TOP.xMin + (px - offsetX) / scale,
+        toWorldY: (py) => WORLD_TOP.yMax - (py - offsetY) / scale
+      };
+    }
+
+    /* ==========================================================================
+       KHỞI TẠO KÍCH THƯỚC CANVAS SẮC NÉT VỚI DEVICEPIXELRATIO
+       ========================================================================== */
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      [
+        { canvas: mainCanvas, wrapper: mainWrapper },
+        { canvas: topCanvas, wrapper: topWrapper }
+      ].forEach(({ canvas, wrapper }) => {
+        const rect = wrapper.getBoundingClientRect();
+        const w = Math.max(200, Math.floor(rect.width));
+        const h = Math.max(200, Math.floor(rect.height));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+
+      renderAll();
+    }
+
+    /* ==========================================================================
+       CẬP NHẬT UI SỐ LIỆU & THANH TRƯỢT
+       ========================================================================== */
+    function syncUI() {
+      // Đảm bảo zO >= R
+      sliderZo.min = state.R;
+      if (state.zO < state.R) state.zO = state.R;
+      minZoLabel.textContent = `${state.R.toFixed(0)} cm (Chạm đất)`;
+
+      sliderXo.value = state.xO;
+      sliderZo.value = state.zO;
+      sliderR.value = state.R;
+      sliderW.value = state.w;
+      sliderPhi.value = state.phi;
+
+      valXo.textContent = `${formatSigned(state.xO, 1)} cm`;
+      valZo.textContent = `${state.zO.toFixed(1)} cm`;
+      valR.textContent = `${state.R.toFixed(1)} cm`;
+      valW.textContent = `${state.w.toFixed(1)} cm`;
+      valPhi.textContent = `${state.phi}°`;
+
+      // Tính toán số liệu
+      const delta = state.xO - state.R;
+      const isGoal = delta > 0;
+      const pctRaw = ((state.xO + state.R) / (2 * state.R)) * 100;
+      const pct = Math.max(0, Math.min(100, pctRaw));
+
+      document.getElementById('metricO').textContent = `(${formatSigned(state.xO, 1)}; ${state.zO.toFixed(1)}) cm`;
+      document.getElementById('metricRD').textContent = `R = ${state.R.toFixed(1)} cm • D = ${(2 * state.R).toFixed(1)} cm`;
+      document.getElementById('metricW').textContent = `${state.w.toFixed(1)} cm`;
+      document.getElementById('metricH').textContent = `(${formatSigned(state.xO, 1)}; 0) cm`;
+
+      const deltaEl = document.getElementById('metricDelta');
+      deltaEl.textContent = `${formatSigned(delta, 1)} cm`;
+      deltaEl.style.color = isGoal ? '#15803d' : '#b91c1c';
+
+      document.getElementById('metricPct').textContent = `${pct.toFixed(1)}%`;
+
+      const verdictEl = document.getElementById('metricVerdict');
+      if (isGoal) {
+        verdictEl.innerHTML = '<span class="verdict-pill verdict-goal">✔ BÀN THẮNG (GOAL!)</span>';
+      } else {
+        verdictEl.innerHTML = '<span class="verdict-pill verdict-nogoal">✖ CHƯA VÀO (NO GOAL)</span>';
+      }
+
+      // Phép chiếu xiên
+      if (state.phi !== 90) {
+        const xHPrime = getObliqueX(state.xO, state.zO, state.phi);
+        const err = xHPrime - state.xO;
+        obliqueWarning.classList.add('visible');
+        rowObliqueMetric.style.display = '';
+        document.getElementById('metricHPrime').textContent = `(${formatSigned(xHPrime, 1)}; 0) cm (lệch ${formatSigned(err, 1)} cm)`;
+      } else {
+        obliqueWarning.classList.remove('visible');
+        rowObliqueMetric.style.display = 'none';
+      }
+    }
+
+    /* ==========================================================================
+       VẼ QUẢ BÓNG ĐÁ 3D (CHẾ ĐỘ CHÂN THỰC) & HÌNH TRÒN KỸ THUẬT (SGK)
+       ========================================================================== */
+    function drawRealisticSoccerBall(ctx, cx, cy, r) {
+      ctx.save();
+      // Đổ bóng nhẹ quanh bóng
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      const grad = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.65, '#e2e8f0');
+      grad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Clip trong hình tròn để vẽ họa tiết ngũ giác đen trắng
+      ctx.clip();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = Math.max(0.8, r * 0.04);
+
+      const drawPentagon = (px, py, pr, rot = -Math.PI / 2) => {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = rot + (i * 2 * Math.PI) / 5;
+          const vx = px + pr * Math.cos(a);
+          const vy = py + pr * Math.sin(a);
+          if (i === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.fill();
+      };
+
+      // Ngũ giác trung tâm
+      drawPentagon(cx - r * 0.05, cy - r * 0.05, r * 0.34);
+
+      // 5 ngũ giác vệ tinh xung quanh
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        const px = cx + r * 0.88 * Math.cos(a);
+        const py = cy + r * 0.88 * Math.sin(a);
+        // Đường nối lục giác
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.05 + r * 0.34 * Math.cos(a), cy - r * 0.05 + r * 0.34 * Math.sin(a));
+        ctx.lineTo(px, py);
+        ctx.stroke();
+        drawPentagon(px, py, r * 0.28, a + Math.PI);
+      }
+
+      // Ánh sáng bóng 3D
+      const shine = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.05, cx - r * 0.2, cy - r * 0.2, r * 0.8);
+      shine.addColorStop(0, 'rgba(255,255,255,0.55)');
+      shine.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = shine;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+
+      // Viền ngoài mảnh
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    function drawHexNet(ctx, x1, y1, x2, y2) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x1, y1, x2 - x1, y2 - y1);
+      ctx.clip();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.lineWidth = 1;
+      const size = 9;
+      const dx = size * 1.5;
+      const dy = size * Math.sqrt(3);
+
+      for (let x = x1 - dx; x < x2 + dx; x += dx) {
+        const col = Math.round((x - x1) / dx);
+        for (let y = y1 - dy; y < y2 + dy; y += dy) {
+          const cy = y + (col % 2 === 0 ? 0 : dy / 2);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const a = (i * Math.PI) / 3;
+            const vx = x + size * 0.55 * Math.cos(a);
+            const vy = cy + size * 0.55 * Math.sin(a);
+            if (i === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color = '#0f172a', headLen = 8) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       VẼ KHUNG TRÁI: MẶT CẮT ĐỨNG Oxz
+       ========================================================================== */
+    function renderMainCanvas() {
+      const width = mainCanvas.clientWidth;
+      const height = mainCanvas.clientHeight;
+      const ctx = mainCtx;
+      const T = getMainTransform(width, height);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const groundY = T.toPxY(0);
+      const crossbarZ = 185; // Cao độ xà ngang minh họa (tỉ lệ phù hợp khung hình)
+      const crossbarY = T.toPxY(crossbarZ);
+      const postLeftX = T.toPxX(-state.w);
+      const postRightX = T.toPxX(0);
+      const netRightX = T.toPxX(WORLD_MAIN.xMax);
+
+      const ballPxX = T.toPxX(state.xO);
+      const ballPxY = T.toPxY(state.zO);
+      const ballPxR = state.R * T.scale;
+
+      const xH = getObliqueX(state.xO, state.zO, state.phi);
+      const xLeftProj = getObliqueX(state.xO - state.R, state.zO, state.phi);
+      const xRightProj = getObliqueX(state.xO + state.R, state.zO, state.phi);
+
+      const projCenterPxX = T.toPxX(xH);
+      const projLeftPxX = T.toPxX(xLeftProj);
+      const projRightPxX = T.toPxX(xRightProj);
+
+      const isGoal = (state.xO - state.R) > 0;
+
+      if (state.mode === 'realistic') {
+        // 1. Bầu trời xanh gradient + mây nhẹ
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, '#60a5fa');
+        skyGrad.addColorStop(0.65, '#bae6fd');
+        skyGrad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, groundY);
+
+        // Mây nhẹ
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        const drawCloud = (cx, cy, s) => {
+          ctx.beginPath();
+          ctx.arc(cx, cy, 18 * s, 0, Math.PI * 2);
+          ctx.arc(cx + 18 * s, cy - 5 * s, 22 * s, 0, Math.PI * 2);
+          ctx.arc(cx + 38 * s, cy, 16 * s, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        drawCloud(width * 0.14, 48, 0.9);
+        drawCloud(width * 0.42, 36, 0.75);
+
+        // 2. Thảm cỏ sọc xanh tự nhiên
+        const grassGrad = ctx.createLinearGradient(0, groundY, 0, height);
+        grassGrad.addColorStop(0, '#22c55e');
+        grassGrad.addColorStop(0.3, '#16a34a');
+        grassGrad.addColorStop(1, '#15803d');
+        ctx.fillStyle = grassGrad;
+        ctx.fillRect(0, groundY, width, height - groundY);
+
+        // Sọc cỏ phối cảnh nhẹ
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        for (let gx = -40; gx < 60; gx += 16) {
+          ctx.fillRect(T.toPxX(gx), groundY, 8 * T.scale, height - groundY);
+        }
+
+        // 3. Lưới khung thành lục giác (phía trong gôn x > 0)
+        drawHexNet(ctx, postRightX, crossbarY, netRightX, groundY);
+        // Đường chân lưới
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(postRightX, groundY);
+        ctx.lineTo(netRightX, groundY);
+        ctx.stroke();
+
+        // 4. Vạch vôi trên mặt sân (từ x = -w đến x = 0)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.moveTo(postLeftX, groundY);
+        ctx.lineTo(postRightX, groundY);
+        ctx.lineTo(postRightX - 8, height);
+        ctx.lineTo(postLeftX - 24, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mép trong vạch vôi (x = 0) nổi bật
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(postRightX, crossbarY);
+        ctx.lineTo(postRightX, groundY + 26);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 5. Cột dọc & Xà ngang kim loại trắng có đổ bóng
+        const postGrad = ctx.createLinearGradient(postLeftX, 0, postRightX, 0);
+        postGrad.addColorStop(0, '#cbd5e1');
+        postGrad.addColorStop(0.35, '#ffffff');
+        postGrad.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = postGrad;
+        ctx.fillRect(postLeftX, crossbarY, postRightX - postLeftX, groundY - crossbarY);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(postLeftX, crossbarY, postRightX - postLeftX, groundY - crossbarY);
+
+        // Xà ngang
+        const barH = Math.max(8, (postRightX - postLeftX) * 0.75);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(postLeftX, crossbarY - barH * 0.4, netRightX - postLeftX, barH * 0.5);
+        ctx.strokeStyle = '#64748b';
+        ctx.strokeRect(postLeftX, crossbarY - barH * 0.4, netRightX - postLeftX, barH * 0.5);
+
+        // 6. Hiệu ứng vòng tròn đồng tâm công nghệ Goal-line trên mặt sân (giống ảnh minh họa)
+        const ringColor = isGoal ? 'rgba(220, 252, 231, 0.85)' : 'rgba(254, 226, 226, 0.85)';
+        const glowColor = isGoal ? 'rgba(34, 197, 94, 0.32)' : 'rgba(239, 68, 68, 0.32)';
+        ctx.save();
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.ellipse(projCenterPxX, groundY + 12, ballPxR, Math.max(5, ballPxR * 0.28), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let k = 1; k <= 3; k++) {
+          const factor = 0.65 + k * 0.38 + (state.pulsePhase * 0.18);
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = Math.max(0.15, 0.9 - k * 0.24);
+          ctx.beginPath();
+          ctx.ellipse(projCenterPxX, groundY + 12, ballPxR * factor, Math.max(4, ballPxR * 0.25 * factor), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 7. Các tia chiếu song song từ tâm O và 2 mép biên
+        ctx.save();
+        ctx.strokeStyle = state.phi === 90 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(251, 146, 60, 0.95)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        // Tia biên trái
+        ctx.beginPath();
+        ctx.moveTo(ballPxX - ballPxR, ballPxY);
+        ctx.lineTo(projLeftPxX, groundY + 12);
+        ctx.stroke();
+        // Tia biên phải
+        ctx.beginPath();
+        ctx.moveTo(ballPxX + ballPxR, ballPxY);
+        ctx.lineTo(projRightPxX, groundY + 12);
+        ctx.stroke();
+        // Tia tâm O
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(ballPxX, ballPxY);
+        ctx.lineTo(projCenterPxX, groundY + 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // 8. Quả bóng đá 3D
+        drawRealisticSoccerBall(ctx, ballPxX, ballPxY, ballPxR);
+
+        // Nhãn nhanh trên góc nhìn chân thực
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 12px "Segoe UI", sans-serif';
+        ctx.fillText('Mép trong (x = 0)', postRightX + 6, groundY + 34);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(state.phi === 90 ? 'H' : "H'", projCenterPxX - 5, groundY + 28);
+      } else {
+        /* ======================================================================
+           CHẾ ĐỘ SÁCH GIÁO KHOA (NỀN TRẮNG, LƯỚI TỌA ĐỘ, KÝ HIỆU CHUẨN SGK 2018)
+           ====================================================================== */
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+
+        // 1. Lưới tọa độ nét mảnh mỗi 10 cm
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let x = -40; x <= 60; x += 10) {
+          const px = T.toPxX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, 12);
+          ctx.lineTo(px, height - 12);
+          ctx.stroke();
+        }
+        for (let z = 0; z <= 200; z += 20) {
+          const py = T.toPxY(z);
+          ctx.beginPath();
+          ctx.moveTo(20, py);
+          ctx.lineTo(width - 12, py);
+          ctx.stroke();
+        }
+
+        // 2. Vạch vôi (x từ -w đến 0) & mặt phẳng chiếu (P)
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(postLeftX, groundY - 4, postRightX - postLeftX, 8);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(postLeftX, groundY - 4, postRightX - postLeftX, 8);
+
+        // Đường nét mảnh khung thành
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(postLeftX, crossbarY, postRightX - postLeftX, groundY - crossbarY);
+
+        // 3. Hệ trục tọa độ Ox (mặt sân) & Oz (chiều cao) tại O_0 (0, 0)
+        drawArrow(ctx, T.toPxX(WORLD_MAIN.xMin + 2), groundY, T.toPxX(WORLD_MAIN.xMax - 2), groundY, '#0f172a', 9);
+        drawArrow(ctx, postRightX, T.toPxY(-18), postRightX, T.toPxY(WORLD_MAIN.zMax - 4), '#0f172a', 9);
+
+        // Chia vạch đơn vị cm
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        for (let x = -40; x <= 50; x += 10) {
+          if (x === 0) continue;
+          const px = T.toPxX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, groundY - 3);
+          ctx.lineTo(px, groundY + 3);
+          ctx.strokeStyle = '#334155';
+          ctx.stroke();
+          ctx.fillText(String(x), px, groundY + 16);
+        }
+        ctx.textAlign = 'right';
+        for (let z = 40; z <= 180; z += 40) {
+          const py = T.toPxY(z);
+          ctx.beginPath();
+          ctx.moveTo(postRightX - 3, py);
+          ctx.lineTo(postRightX + 3, py);
+          ctx.strokeStyle = '#334155';
+          ctx.stroke();
+          ctx.fillText(String(z), postRightX - 7, py + 4);
+        }
+
+        // Nhãn trục, gốc O_0, mặt phẳng (P)
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold italic 13px "Times New Roman", serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('x (cm)', T.toPxX(WORLD_MAIN.xMax - 12), groundY - 8);
+        ctx.fillText('z (cm)', postRightX + 8, T.toPxY(WORLD_MAIN.zMax - 8));
+        ctx.fillText('O₀', postRightX - 18, groundY + 16);
+        ctx.font = 'bold 13px "Segoe UI", sans-serif';
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillText('(P) - Mặt sân', T.toPxX(WORLD_MAIN.xMin + 3), groundY - 8);
+
+        // Ký hiệu phương chiếu Δ
+        const dTopX = T.toPxX(-34);
+        const dTopY = T.toPxY(165);
+        const dBotX = T.toPxX(getObliqueX(-34, 45, state.phi));
+        const dBotY = T.toPxY(120);
+        drawArrow(ctx, dTopX, dTopY, dBotX, dBotY, '#0f766e', 8);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 13px "Segoe UI", sans-serif';
+        ctx.fillText(state.phi === 90 ? 'Δ ⊥ (P)' : `Δ (φ=${state.phi}°)`, dTopX + 8, dTopY + 16);
+
+        // 4. Tia chiếu song song nét đứt
+        ctx.save();
+        ctx.strokeStyle = state.phi === 90 ? '#2563eb' : '#ea580c';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        // Tia tâm
+        ctx.beginPath();
+        ctx.moveTo(ballPxX, ballPxY);
+        ctx.lineTo(projCenterPxX, groundY);
+        ctx.stroke();
+        // Tia 2 biên
+        ctx.strokeStyle = state.phi === 90 ? '#64748b' : '#f97316';
+        ctx.beginPath();
+        ctx.moveTo(ballPxX - ballPxR, ballPxY);
+        ctx.lineTo(projLeftPxX, groundY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ballPxX + ballPxR, ballPxY);
+        ctx.lineTo(projRightPxX, groundY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Ký hiệu góc vuông tại H khi φ = 90°
+        if (state.phi === 90) {
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(projCenterPxX, groundY - 9, 9, 9);
+        }
+
+        // 5. Đoạn hình chiếu trên (P)
+        ctx.strokeStyle = isGoal ? '#16a34a' : '#dc2626';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(projLeftPxX, groundY);
+        ctx.lineTo(projRightPxX, groundY);
+        ctx.stroke();
+
+        // Điểm tâm H
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(projCenterPxX, groundY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = 'bold 13px "Segoe UI", sans-serif';
+        ctx.fillText(state.phi === 90 ? 'H' : "H'", projCenterPxX - 4, groundY + 26);
+
+        // 6. Quả bóng dạng hình tròn kỹ thuật viền xanh đậm
+        ctx.fillStyle = 'rgba(219, 234, 254, 0.55)';
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(ballPxX, ballPxY, ballPxR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tâm O và bán kính R
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.arc(ballPxX, ballPxY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(ballPxX, ballPxY);
+        ctx.lineTo(ballPxX + ballPxR * 0.707, ballPxY - ballPxR * 0.707);
+        ctx.stroke();
+        ctx.font = 'bold 13px "Segoe UI", sans-serif';
+        ctx.fillText('O', ballPxX - 14, ballPxY - 5);
+        ctx.fillText('R', ballPxX + ballPxR * 0.38, ballPxY - ballPxR * 0.42);
+
+        // Chú thích kích thước w và δ = x_O - R
+        ctx.fillStyle = '#475569';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`w=${state.w}`, (postLeftX + postRightX) / 2, groundY - 9);
+
+        const delta = state.xO - state.R;
+        ctx.fillStyle = delta > 0 ? '#15803d' : '#b91c1c';
+        ctx.textAlign = 'left';
+        ctx.fillText(`δ = x_O - R = ${formatSigned(delta, 1)} cm`, 14, 24);
+      }
+    }
+
+    /* ==========================================================================
+       VẼ KHUNG PHẢI: CAMERA GOAL-LINE NHÌN THẲNG TỪ TRÊN XUỐNG (P)
+       ========================================================================== */
+    function renderTopCanvas() {
+      const width = topCanvas.clientWidth;
+      const height = topCanvas.clientHeight;
+      const ctx = topCtx;
+      const T = getTopTransform(width, height);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const lineLeftX = T.toPxX(-state.w);
+      const lineRightX = T.toPxX(0);
+      const centerY = T.toPxY(0);
+      const rPx = state.R * T.scale;
+
+      const xHOrtho = state.xO;
+      const xHDisp = getObliqueX(state.xO, state.zO, state.phi);
+      const orthoPxX = T.toPxX(xHOrtho);
+      const dispPxX = T.toPxX(xHDisp);
+
+      const delta = state.xO - state.R;
+      const isGoal = delta > 0;
+
+      // 1. Nền mặt sân (P)
+      if (state.mode === 'realistic') {
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, 0, width, height);
+        // Sọc cỏ nhẹ
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillRect(0, 0, lineLeftX, height);
+        ctx.fillRect(lineRightX + 35, 0, 35, height);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        // Lưới mảnh
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let x = -30; x <= 40; x += 10) {
+          const px = T.toPxX(x);
+          ctx.beginPath();
+          ctx.moveTo(px, 56);
+          ctx.lineTo(px, height - 10);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Vạch vôi (x từ -w đến 0)
+      ctx.fillStyle = state.mode === 'realistic' ? 'rgba(255,255,255,0.92)' : '#e2e8f0';
+      ctx.fillRect(lineLeftX, 56, lineRightX - lineLeftX, height - 66);
+
+      // Mép trong vạch vôi x = 0
+      ctx.strokeStyle = state.mode === 'realistic' ? '#facc15' : '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(lineRightX, 56);
+      ctx.lineTo(lineRightX, height - 10);
+      ctx.stroke();
+
+      // Nhãn vùng ngoài sân / trong gôn
+      ctx.font = 'bold 11px "Segoe UI", sans-serif';
+      ctx.fillStyle = state.mode === 'realistic' ? '#e2e8f0' : '#475569';
+      ctx.textAlign = 'center';
+      ctx.fillText('NGOÀI SÂN', lineLeftX / 2, height - 14);
+      ctx.fillText('TRONG GÔN', (lineRightX + width) / 2, height - 14);
+      ctx.fillStyle = state.mode === 'realistic' ? '#fef08a' : '#0f172a';
+      ctx.fillText('x = 0', lineRightX + 18, height - 14);
+
+      // 3. Nếu đang chiếu xiên (phi != 90), vẽ hình chiếu xiên bằng nét đứt màu cam để đối chiếu
+      if (state.phi !== 90) {
+        ctx.save();
+        ctx.strokeStyle = '#f97316';
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(dispPxX, centerY, rPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#ea580c';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.fillText("Chiếu xiên H'", dispPxX, centerY - rPx - 8);
+        ctx.restore();
+      }
+
+      // 4. Hình tròn chiếu vuông góc tâm H(x_O, 0) bán kính R
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(orthoPxX, centerY, rPx, 0, Math.PI * 2);
+      ctx.fillStyle = isGoal
+        ? (state.mode === 'realistic' ? 'rgba(134, 239, 172, 0.45)' : 'rgba(220, 252, 231, 0.75)')
+        : (state.mode === 'realistic' ? 'rgba(255, 255, 255, 0.35)' : 'rgba(219, 234, 254, 0.7)');
+      ctx.fill();
+      ctx.strokeStyle = isGoal ? '#16a34a' : '#1d4ed8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // 5. Tô nổi bật vùng giao nhau giữa hình tròn chiếu và phần x <= 0 (chưa qua vạch vôi)
+      if (!isGoal) {
+        ctx.clip(); // Clip vào bên trong hình tròn chiếu
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.65)';
+        ctx.fillRect(0, 0, lineRightX, height);
+      }
+      ctx.restore();
+
+      // Tâm H
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(orthoPxX, centerY, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = 'bold 12px "Segoe UI", sans-serif';
+      ctx.fillStyle = state.mode === 'realistic' ? '#ffffff' : '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.fillText('H', orthoPxX, centerY + 16);
+
+      // 6. ĐỒNG HỒ BÁO HIỆU TRỌNG TÀI (PHÍA TRÊN KHUNG PHẢI)
+      const watchW = Math.min(220, width - 24);
+      const watchH = 40;
+      const watchX = (width - watchW) / 2;
+      const watchY = 8;
+
+      ctx.save();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(watchX, watchY, watchW, watchH, 10);
+      ctx.fill();
+      ctx.strokeStyle = isGoal ? '#22c55e' : '#ef4444';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = isGoal ? '#4ade80' : '#f87171';
+      ctx.font = '800 16px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isGoal ? '⌚ GOAL! (VÀO)' : '⌚ NO GOAL (CHƯA VÀO)', width / 2, watchY + watchH / 2 + 1);
+      ctx.restore();
+    }
+
+    function renderAll() {
+      syncUI();
+      renderMainCanvas();
+      renderTopCanvas();
+    }
+
+    /* ==========================================================================
+       TƯƠNG TÁC KÉO THẢ TRỰC TIẾP & TOOLTIP TỌA ĐỘ TRÊN CANVAS
+       ========================================================================== */
+    function getPointerPos(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function handleDragStart(evt) {
+      const pos = getPointerPos(mainCanvas, evt);
+      const T = getMainTransform(mainCanvas.clientWidth, mainCanvas.clientHeight);
+      const bx = T.toPxX(state.xO);
+      const by = T.toPxY(state.zO);
+      const br = Math.max(22, state.R * T.scale + 10);
+      const dist = Math.hypot(pos.x - bx, pos.y - by);
+      if (dist <= br) {
+        state.isDragging = true;
+        state.isPlaying = false;
+        updatePlayButton();
+        mainCanvas.classList.add('dragging');
+        if (evt.cancelable) evt.preventDefault();
+      }
+    }
+
+    function handleDragMove(evt) {
+      const pos = getPointerPos(mainCanvas, evt);
+      const T = getMainTransform(mainCanvas.clientWidth, mainCanvas.clientHeight);
+      const wx = T.toWorldX(pos.x);
+      const wz = T.toWorldZ(pos.y);
+
+      // Hiện tooltip tọa độ
+      mainTooltip.style.opacity = '1';
+      mainTooltip.style.left = Math.min(mainCanvas.clientWidth - 130, pos.x + 12) + 'px';
+      mainTooltip.style.top = Math.max(8, pos.y - 28) + 'px';
+      mainTooltip.textContent = `x = ${formatSigned(wx, 1)} cm, z = ${Math.max(0, wz).toFixed(1)} cm`;
+
+      if (state.isDragging) {
+        state.xO = Math.max(-35, Math.min(45, wx));
+        state.zO = Math.max(state.R, Math.min(180, wz));
+        renderAll();
+        if (evt.cancelable) evt.preventDefault();
+      }
+    }
+
+    function handleDragEnd() {
+      state.isDragging = false;
+      mainCanvas.classList.remove('dragging');
+    }
+
+    mainCanvas.addEventListener('mousedown', handleDragStart);
+    window.addEventListener('mousemove', (e) => {
+      if (state.isDragging) handleDragMove(e);
+    });
+    mainCanvas.addEventListener('mousemove', (e) => {
+      if (!state.isDragging) handleDragMove(e);
+    });
+    mainCanvas.addEventListener('mouseleave', () => {
+      mainTooltip.style.opacity = '0';
+    });
+    window.addEventListener('mouseup', handleDragEnd);
+
+    // Cảm ứng (Touch)
+    mainCanvas.addEventListener('touchstart', handleDragStart, { passive: false });
+    mainCanvas.addEventListener('touchmove', handleDragMove, { passive: false });
+    window.addEventListener('touchend', handleDragEnd);
+
+    // Tooltip trên Canvas phải
+    topCanvas.addEventListener('mousemove', (e) => {
+      const pos = getPointerPos(topCanvas, e);
+      const T = getTopTransform(topCanvas.clientWidth, topCanvas.clientHeight);
+      const wx = T.toWorldX(pos.x);
+      const wy = T.toWorldY(pos.y);
+      topTooltip.style.opacity = '1';
+      topTooltip.style.left = Math.min(topCanvas.clientWidth - 125, pos.x + 12) + 'px';
+      topTooltip.style.top = Math.max(8, pos.y - 28) + 'px';
+      topTooltip.textContent = `x = ${formatSigned(wx, 1)} cm, y = ${formatSigned(wy, 1)} cm`;
+    });
+    topCanvas.addEventListener('mouseleave', () => {
+      topTooltip.style.opacity = '0';
+    });
+
+    /* ==========================================================================
+       HOẠT HÌNH (PLAY / PAUSE) & 3 KỊCH BẢN NHANH (PRESETS)
+       ========================================================================== */
+    function updatePlayButton() {
+      const btn = document.getElementById('btnPlayPause');
+      if (state.isPlaying) {
+        btn.textContent = '⏸ Tạm dừng';
+        btn.classList.add('playing');
+      } else {
+        btn.textContent = '▶ Chạy';
+        btn.classList.remove('playing');
+      }
+    }
+
+    function applyPreset(num, autoPlay = false) {
+      state.activePreset = num;
+      state.animTime = 0;
+      state.R = 11.0;
+      state.w = 12.0;
+      state.phi = 90;
+
+      document.querySelectorAll('.btn-preset').forEach((b, idx) => {
+        b.classList.toggle('active-preset', idx + 1 === num);
+      });
+
+      if (num === 1) {
+        // 1. Bàn thắng rõ ràng
+        state.xO = 16.0;
+        state.zO = 95.0;
+      } else if (num === 2) {
+        // 2. Tranh cãi (sát mép vạch: 95.5% qua vạch, còn 1 cm đè vạch)
+        state.xO = 10.0;
+        state.zO = 45.0;
+      } else if (num === 3) {
+        // 3. Bóng đập xà ngang
+        state.xO = -24.0;
+        state.zO = 135.0;
+        autoPlay = true;
+      }
+
+      state.isPlaying = autoPlay;
+      updatePlayButton();
+      renderAll();
+    }
+
+    let lastTimestamp = 0;
+    function animateLoop(ts) {
+      const dt = lastTimestamp ? Math.min(0.05, (ts - lastTimestamp) / 1000) : 0.016;
+      lastTimestamp = ts;
+
+      state.pulsePhase = (state.pulsePhase + dt * 0.8) % 1;
+
+      if (state.isPlaying) {
+        state.animTime += dt;
+        const t = state.animTime;
+
+        if (state.activePreset === 1) {
+          // Bóng bay vào lưới rõ ràng
+          const cycle = (t % 3.2) / 3.2;
+          state.xO = -28 + cycle * 56;
+          state.zO = 75 + Math.sin(cycle * Math.PI) * 55;
+        } else if (state.activePreset === 2) {
+          // Dao động sát mép vạch vôi (từ +6 đến +14 cm)
+          state.xO = 10.5 + Math.sin(t * 2.1) * 4.5;
+          state.zO = 32 + Math.abs(Math.sin(t * 2.1)) * 28;
+        } else if (state.activePreset === 3) {
+          // Bóng đập xà ngang rồi dội xuống sát vạch vôi
+          const cycle = t % 3.6;
+          if (cycle < 1.1) {
+            // Bay lên đập xà ngang tại x = -4, z = 172
+            const u = cycle / 1.1;
+            state.xO = -30 + u * 26;
+            state.zO = 110 + Math.sin(u * Math.PI * 0.5) * 62;
+          } else if (cycle < 2.2) {
+            // Dội xuống đất qua vạch vôi (x = +14)
+            const u = (cycle - 1.1) / 1.1;
+            state.xO = -4 + u * 18;
+            state.zO = 172 - u * u * (172 - state.R);
+          } else {
+            // Nảy lên nhẹ trong khung thành
+            const u = (cycle - 2.2) / 1.4;
+            state.xO = 14 + u * 14;
+            state.zO = state.R + Math.sin(u * Math.PI) * 55;
+          }
+        }
+        renderAll();
+      } else if (state.mode === 'realistic') {
+        // Giữ hiệu ứng sóng đồng tâm Goal-line mượt mà ở chế độ chân thực
+        renderMainCanvas();
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* ==========================================================================
+       GẮN SỰ KIỆN CHO CÁC NÚT & THANH TRƯỢT
+       ========================================================================== */
+    sliderXo.addEventListener('input', (e) => {
+      state.xO = parseFloat(e.target.value);
+      state.isPlaying = false;
+      updatePlayButton();
+      renderAll();
+    });
+
+    sliderZo.addEventListener('input', (e) => {
+      state.zO = parseFloat(e.target.value);
+      state.isPlaying = false;
+      updatePlayButton();
+      renderAll();
+    });
+
+    sliderR.addEventListener('input', (e) => {
+      state.R = parseFloat(e.target.value);
+      renderAll();
+    });
+
+    sliderW.addEventListener('input', (e) => {
+      state.w = parseFloat(e.target.value);
+      renderAll();
+    });
+
+    sliderPhi.addEventListener('input', (e) => {
+      state.phi = parseInt(e.target.value, 10);
+      renderAll();
+    });
+
+    const resetOrtho = () => {
+      state.phi = 90;
+      renderAll();
+    };
+    document.getElementById('btnSetOrtho').addEventListener('click', resetOrtho);
+    document.getElementById('btnFixOrthoTop').addEventListener('click', resetOrtho);
+
+    // Chuyển chế độ hiển thị
+    const btnModeRealistic = document.getElementById('btnModeRealistic');
+    const btnModeTextbook = document.getElementById('btnModeTextbook');
+
+    btnModeRealistic.addEventListener('click', () => {
+      state.mode = 'realistic';
+      btnModeRealistic.classList.add('active');
+      btnModeTextbook.classList.remove('active');
+      renderAll();
+    });
+
+    btnModeTextbook.addEventListener('click', () => {
+      state.mode = 'textbook';
+      btnModeTextbook.classList.add('active');
+      btnModeRealistic.classList.remove('active');
+      renderAll();
+    });
+
+    // Play / Pause & Reset
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      state.isPlaying = !state.isPlaying;
+      updatePlayButton();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      applyPreset(1, false);
+    });
+
+    // Presets
+    document.getElementById('btnPreset1').addEventListener('click', () => applyPreset(1, false));
+    document.getElementById('btnPreset2').addEventListener('click', () => applyPreset(2, false));
+    document.getElementById('btnPreset3').addEventListener('click', () => applyPreset(3, true));
+
+    // Hiện / Ẩn Lời giải
+    const btnToggleSolution = document.getElementById('btnToggleSolution');
+    const solutionWrapper = document.getElementById('solutionWrapper');
+
+    btnToggleSolution.addEventListener('click', () => {
+      state.solutionOpen = !state.solutionOpen;
+      solutionWrapper.classList.toggle('open', state.solutionOpen);
+      solutionWrapper.setAttribute('aria-hidden', String(!state.solutionOpen));
+      btnToggleSolution.textContent = state.solutionOpen ? '📕 Ẩn Lời giải' : '📖 Hiện Lời giải';
+      if (state.solutionOpen && window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise([solutionWrapper]);
+      }
+    });
+
+    // Toàn màn hình (Fullscreen API)
+    const btnFullscreen = document.getElementById('btnFullscreen');
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '🗗 Thoát toàn màn hình' : '⛶ Toàn màn hình';
+      setTimeout(resizeCanvases, 120);
+    });
+
+    // Thoát và đóng trình duyệt
+    const exitModal = document.getElementById('exitModal');
+    document.getElementById('btnExit').addEventListener('click', () => {
+      window.close();
+      // Nếu trình duyệt chặn window.close(), hiện hộp thoại lịch sự sau 150ms
+      setTimeout(() => {
+        if (!window.closed) {
+          exitModal.classList.add('show');
+        }
+      }, 150);
+    });
+
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      exitModal.classList.remove('show');
+    });
+    exitModal.addEventListener('click', (e) => {
+      if (e.target === exitModal) exitModal.classList.remove('show');
+    });
+
+    // Accordion gợi ý sư phạm
+    document.querySelectorAll('.pedagogy-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btn.parentElement.classList.toggle('open');
+      });
+    });
+
+    // Khởi tạo khi tải trang & lắng nghe resize
+    window.addEventListener('resize', resizeCanvases);
+    document.addEventListener('DOMContentLoaded', () => {
+      resizeCanvases();
+      requestAnimationFrame(animateLoop);
+    });
+  </script>
+</body>
+</html>
