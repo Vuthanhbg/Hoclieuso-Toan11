@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T11C04 – Bài 05. Phép chiếu song song | Học liệu số Toán 11</title>
+  <meta name="description" content="Trang mục lục 11 mô phỏng tương tác Toán 11 – Chương IV: Quan hệ song song trong không gian – Bài 05: Phép chiếu song song." />
+
+  <!-- Phông chữ Inter sắc nét cho cả màn hình máy tính, điện thoại và máy chiếu -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. BIẾN GIAO DIỆN (DESIGN TOKENS - SÁNG & TỐI)
+       ========================================================================== */
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+
+      /* Tông màu chủ đạo Xanh dương đậm / Indigo Toán học */
+      --brand-start: #1e3a8a;
+      --brand-mid: #312e81;
+      --brand-end: #1d4ed8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-text: #1d4ed8;
+
+      /* Màu phân loại (Badge) */
+      --cat-overview-bg: #ede9fe;
+      --cat-overview-text: #5b21b6;
+      --cat-activity-bg: #dbeafe;
+      --cat-activity-text: #1d4ed8;
+      --cat-knowledge-bg: #d1fae5;
+      --cat-knowledge-text: #047857;
+      --cat-exercise-bg: #ffedd5;
+      --cat-exercise-text: #c2410c;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-body: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-hover: #1e293b;
+      --bg-subtle: #1f2937;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+
+      --brand-start: #0f172a;
+      --brand-mid: #1e1b4b;
+      --brand-end: #1e3a8a;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --accent-text: #93c5fd;
+
+      --cat-overview-bg: rgba(139, 92, 246, 0.2);
+      --cat-overview-text: #c4b5fd;
+      --cat-activity-bg: rgba(59, 130, 246, 0.2);
+      --cat-activity-text: #93c5fd;
+      --cat-knowledge-bg: rgba(16, 185, 129, 0.2);
+      --cat-knowledge-text: #6ee7b7;
+      --cat-exercise-bg: rgba(249, 115, 22, 0.2);
+      --cat-exercise-text: #fdba74;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+
+    /* ==========================================================================
+       2. THIẾT LẬP CƠ BẢN (RESET & BASE)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color var(--transition), color var(--transition);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ==========================================================================
+       3. HEADER & THANH CÔNG CỤ
+       ========================================================================== */
+    .hero-header {
+      background: linear-gradient(135deg, var(--brand-start) 0%, var(--brand-mid) 52%, var(--brand-end) 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      padding: 32px 0 36px;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Họa tiết lưới hình học mờ tạo điểm nhấn toán học */
+    .hero-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.92rem, 1.5vw, 1.05rem);
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 780px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition);
+      backdrop-filter: blur(8px);
+      min-height: 42px;
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .btn-glass:active {
+      transform: translateY(0);
+    }
+
+    /* Thanh tìm kiếm và lọc */
+    .toolbar {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 460px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(15, 23, 42, 0.28);
+      color: #ffffff;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .search-input:focus {
+      border-color: #93c5fd;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      padding: 4px;
+      display: none;
+      border-radius: 50%;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      min-height: 38px;
+    }
+
+    .filter-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      border-color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ==========================================================================
+       4. NỘI DUNG CHÍNH & LƯỚI 11 THẺ (RESPONSIVE GRID)
+       ========================================================================== */
+    main {
+      flex: 1;
+      padding: 28px 0 48px;
+    }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .results-count strong {
+      color: var(--text-primary);
+    }
+
+    /* Lưới 3 cột trên máy tính, 2 cột trên tablet, 1 cột trên điện thoại */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    @media (max-width: 1024px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .hero-header {
+        padding: 24px 0 26px;
+      }
+    }
+
+    /* Thẻ mô phỏng */
+    .sim-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .sim-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+
+    /* Ảnh minh họa đầu thẻ (SVG Thumbnail) */
+    .card-thumb {
+      position: relative;
+      height: 156px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-thumb svg.thumb-art {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .sim-card:hover .card-thumb svg.thumb-art {
+      transform: scale(1.04);
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .code-badge {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      backdrop-filter: blur(6px);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .cat-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .cat-overview { background: var(--cat-overview-bg); color: var(--cat-overview-text); }
+    .cat-activity { background: var(--cat-activity-bg); color: var(--cat-activity-text); }
+    .cat-knowledge { background: var(--cat-knowledge-bg); color: var(--cat-knowledge-text); }
+    .cat-exercise { background: var(--cat-exercise-bg); color: var(--cat-exercise-text); }
+
+    /* Nội dung thân thẻ */
+    .card-body {
+      padding: 18px 18px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.38;
+    }
+
+    .card-file {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: auto;
+    }
+
+    /* Hàng nút chức năng */
+    .card-actions {
+      padding: 0 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: transparent;
+      flex: 1;
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-color);
+      width: 100%;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--accent);
+    }
+
+    /* Trạng thái không tìm thấy */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 56px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    /* ==========================================================================
+       5. MODAL TRÌNH CHIẾU (IFRAME XEM NHANH)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-window {
+      width: 100%;
+      height: 100%;
+      max-width: 1440px;
+      max-height: 94vh;
+      background: var(--bg-surface);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .modal-header {
+      background: linear-gradient(90deg, var(--brand-start), var(--brand-mid));
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+
+    .modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .modal-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .modal-btn-close {
+      background: rgba(239, 68, 68, 0.85);
+      border-color: rgba(239, 68, 68, 0.95);
+    }
+
+    .modal-btn-close:hover {
+      background: #dc2626;
+    }
+
+    .modal-body {
+      position: relative;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .modal-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      z-index: 2;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .modal-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* ==========================================================================
+       6. THÔNG BÁO TOAST & CHÂN TRANG (FOOTER)
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 1200;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      color: #34d399;
+      flex-shrink: 0;
+    }
+
+    .site-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding: 22px 0;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .site-footer strong {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       HEADER: TIÊU ĐỀ, CHẾ ĐỘ SÁNG/TỐI, TÌM KIẾM & LỌC NHÓM
+       ======================================================================== -->
+  <header class="hero-header">
+    <div class="container hero-inner">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            HỌC LIỆU SỐ TOÁN 11 • CHƯƠNG IV
+          </div>
+          <h1 class="hero-title">T11C04 – Bài 05. Phép chiếu song song</h1>
+          <p class="hero-subtitle">Học liệu số Toán 11 • Chương IV: Quan hệ song song trong không gian (11 mô phỏng tương tác)</p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="copyPageLinkBtn" class="btn-glass" title="Sao chép đường dẫn trang mục lục này">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span>Sao chép link trang này</span>
+          </button>
+
+          <button type="button" id="themeToggleBtn" class="btn-glass" aria-label="Chuyển đổi chế độ Sáng/Tối" title="Chuyển đổi chế độ Sáng/Tối">
+            <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="themeLabel">Chế độ Tối</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh tìm kiếm & nút lọc -->
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Tìm nhanh theo tên bài, mã số (vd: HĐ1, 3D, thang)..." autocomplete="off" />
+            <button type="button" id="searchClearBtn" class="search-clear" aria-label="Xóa từ khóa tìm kiếm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="filter-group" id="filterGroup" role="tablist" aria-label="Lọc theo nhóm nội dung">
+            <button type="button" class="filter-btn active" data-category="Tất cả">Tất cả (11)</button>
+            <button type="button" class="filter-btn" data-category="Tổng quan">Tổng quan</button>
+            <button type="button" class="filter-btn" data-category="Hoạt động">Hoạt động</button>
+            <button type="button" class="filter-btn" data-category="Kiến thức">Kiến thức</button>
+            <button type="button" class="filter-btn" data-category="Ví dụ & Bài tập">Ví dụ &amp; Bài tập</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       NỘI DUNG CHÍNH: DANH SÁCH 11 MÔ PHỎNG
+       ======================================================================== -->
+  <main class="container">
+    <div class="results-bar">
+      <div class="results-count" id="resultsCount">Đang hiển thị <strong>11</strong> / 11 mô phỏng</div>
+      <div>Mẹo: Nhấn <strong>Trình chiếu</strong> để mở nhanh trên máy chiếu lớp học</div>
+    </div>
+
+    <section class="cards-grid" id="cardsGrid" aria-label="Danh sách 11 mô phỏng phép chiếu song song">
+      <!-- Các thẻ sẽ được render tự động bằng JavaScript từ mảng SIMULATIONS -->
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL TRÌNH CHIẾU NHANH (IFRAME + FULLSCREEN API)
+       ======================================================================== -->
+  <div class="modal-overlay" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="modalTitleText">
+    <div class="modal-window" id="modalWindow">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitleText">Đang trình chiếu...</div>
+        <div class="modal-controls">
+          <a href="#" id="modalOpenNewTab" target="_blank" rel="noopener noreferrer" class="modal-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+            Mở tab mới
+          </a>
+          <button type="button" id="modalFullscreenBtn" class="modal-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            Toàn màn hình
+          </button>
+          <button type="button" id="modalCloseBtn" class="modal-btn modal-btn-close">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            Đóng
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-loader" id="modalLoader">
+          <div class="spinner"></div>
+          <span>Đang tải mô phỏng tương tác...</span>
+        </div>
+        <iframe id="modalIframe" class="modal-iframe" title="Trình chiếu mô phỏng Toán 11" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       THÔNG BÁO TOAST KHI SAO CHÉP LIÊN KẾT
+       ======================================================================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="toast-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastMessage">Đã sao chép liên kết!</span>
+  </div>
+
+  <!-- ========================================================================
+       CHÂN TRANG (FOOTER)
+       ======================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <strong>Tác giả: Vũ Trung Thành</strong> – Tổ Toán - Tin, Trường THPT Bình Giang • Zalo: <strong>0979791802</strong>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT THUẦN: DỮ LIỆU, RENDER THẺ, SVG MINH HỌA, LỌC, COPY, MODAL
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. CẤU HÌNH DỮ LIỆU BÀI HỌC (Dễ dàng nhân bản cho các bài học khác)
+         ---------------------------------------------------------------------- */
+      const BASE_URL = "https://vuthanhbg.github.io/Hoclieuso-Toan11/T11-C4-QHSS trong không Gian/Bài 05. Phép chiếu song song/";
+
+      const SIMULATIONS = [
+        {
+          code: "01",
+          category: "Tổng quan",
+          title: "Mô phỏng Toán 11 – Phép chiếu song song",
+          file: "01.Mô phỏng Toán 11 Phép chiếu song song.html",
+          artType: "overview"
+        },
+        {
+          code: "11",
+          category: "Hoạt động",
+          title: "HĐ1 – Mô phỏng phép chiếu song song (H4.56)",
+          file: "11.HĐ1-mo_phong_phep_chieu_song_song_H4_56.html",
+          artType: "hd1"
+        },
+        {
+          code: "12",
+          category: "Kiến thức",
+          title: "Định nghĩa phép chiếu song song",
+          file: "12.Dinh-nghia-phep-chieu-ss.html",
+          artType: "definition"
+        },
+        {
+          code: "13",
+          category: "Kiến thức",
+          title: "Khái niệm hình chiếu của hình H",
+          file: "13.KN-hinh_chieu_cua_hinh_H.html",
+          artType: "figureH"
+        },
+        {
+          code: "21",
+          category: "Hoạt động",
+          title: "HĐ2 – Phép chiếu song song",
+          file: "21.HĐ2-phep_chieu_song_song_hd2.html",
+          artType: "hd2"
+        },
+        {
+          code: "22",
+          category: "Kiến thức",
+          title: "Tính chất phép chiếu song song",
+          file: "22.tinh_chat_phep_chieu_song_song.html",
+          artType: "properties"
+        },
+        {
+          code: "31",
+          category: "Hoạt động",
+          title: "HĐ3 – Hình biểu diễn hình lập phương",
+          file: "31.HĐ3-hinh_bieu_dien_hinh_lap_phuong.html",
+          artType: "cube"
+        },
+        {
+          code: "32",
+          category: "Kiến thức",
+          title: "Khái niệm hình biểu diễn hình không gian",
+          file: "32.KN-hinh_bieu_dien_khong_gian.html",
+          artType: "solid3d"
+        },
+        {
+          code: "33",
+          category: "Kiến thức",
+          title: "Hình biểu diễn hình phẳng và 3 hình chiếu",
+          file: "33-hinh_bieu_dien_hinh_phang_va_3_hinh_chieu.html",
+          artType: "threeViews"
+        },
+        {
+          code: "34",
+          category: "Ví dụ & Bài tập",
+          title: "VD2 – Vẽ chữ cái nổi 3D",
+          file: "34.VD2-ve_chu_cai_noi_3d.html",
+          artType: "letter3d"
+        },
+        {
+          code: "41",
+          category: "Ví dụ & Bài tập",
+          title: "BT – Bài 4.34: Bóng chiếc thang",
+          file: "41.BT-bai_4_34_bong_chiec_thang.html",
+          artType: "ladder"
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         2. TẠO ẢNH MINH HỌA SVG VECTOR SẮC NÉT CHO TỪNG MỤC
+         ---------------------------------------------------------------------- */
+      function getCategoryClass(category) {
+        switch (category) {
+          case "Tổng quan": return "cat-overview";
+          case "Hoạt động": return "cat-activity";
+          case "Kiến thức": return "cat-knowledge";
+          case "Ví dụ & Bài tập": return "cat-exercise";
+          default: return "cat-activity";
+        }
+      }
+
+      function createSvgThumbnail(artType) {
+        const templates = {
+          overview: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-ov" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#4f46e5"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-ov)"/>
+              <polygon points="55,134 115,96 315,96 255,134" fill="rgba(255,255,255,0.14)" stroke="#c7d2fe" stroke-width="1.5"/>
+              <line x1="125" y1="30" x2="105" y2="112" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="215" y1="26" x2="195" y2="108" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <line x1="255" y1="44" x2="235" y2="124" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <polygon points="125,30 215,26 255,44 165,50" fill="rgba(96,165,250,0.35)" stroke="#ffffff" stroke-width="2"/>
+              <polygon points="105,112 195,108 235,124 145,128" fill="rgba(167,139,250,0.45)" stroke="#e0e7ff" stroke-width="1.8"/>
+            </svg>`,
+          hd1: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-hd1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-hd1)"/>
+              <circle cx="72" cy="36" r="14" fill="#fde047" opacity="0.9"/>
+              <line x1="92" y1="42" x2="260" y2="118" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.7"/>
+              <line x1="88" y1="54" x2="220" y2="126" stroke="#fef08a" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.7"/>
+              <polygon points="65,138 120,104 315,104 260,138" fill="rgba(255,255,255,0.16)" stroke="#bae6fd" stroke-width="1.5"/>
+              <rect x="148" y="48" width="46" height="46" rx="4" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2" transform="skewX(-12)"/>
+              <polygon points="168,124 226,112 260,126 202,135" fill="rgba(15,23,42,0.45)" stroke="#7dd3fc" stroke-width="1.5"/>
+            </svg>`,
+          definition: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-def" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0d9488"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-def)"/>
+              <polygon points="50,136 115,96 315,96 250,136" fill="rgba(255,255,255,0.14)" stroke="#99f6e4" stroke-width="1.6"/>
+              <line x1="110" y1="24" x2="86" y2="82" stroke="#5eead4" stroke-width="2.2"/>
+              <polygon points="86,82 84,72 93,76" fill="#5eead4"/>
+              <line x1="210" y1="36" x2="180" y2="114" stroke="#ffffff" stroke-width="2" stroke-dasharray="5 4"/>
+              <circle cx="210" cy="36" r="5" fill="#fde047"/>
+              <circle cx="180" cy="114" r="5" fill="#5eead4"/>
+              <text x="220" y="42" fill="#ffffff" font-size="14" font-weight="700" font-family="Inter, sans-serif">M</text>
+              <text x="190" y="122" fill="#ccfbf1" font-size="14" font-weight="700" font-family="Inter, sans-serif">M'</text>
+              <text x="116" y="38" fill="#99f6e4" font-size="13" font-weight="700" font-family="Inter, sans-serif">ℓ</text>
+            </svg>`,
+          figureH: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-figh" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-figh)"/>
+              <polygon points="48,136 110,98 312,98 250,136" fill="rgba(255,255,255,0.14)" stroke="#a7f3d0" stroke-width="1.5"/>
+              <path d="M135,54 C145,26 198,22 218,44 C236,64 196,76 168,70 C142,66 130,66 135,54 Z" fill="rgba(255,255,255,0.22)" stroke="#ffffff" stroke-width="2"/>
+              <line x1="138" y1="56" x2="122" y2="118" stroke="#6ee7b7" stroke-width="1.4" stroke-dasharray="4 4"/>
+              <line x1="220" y1="48" x2="204" y2="114" stroke="#6ee7b7" stroke-width="1.4" stroke-dasharray="4 4"/>
+              <ellipse cx="164" cy="118" rx="44" ry="12" fill="rgba(52,211,153,0.45)" stroke="#ecfdf5" stroke-width="1.8"/>
+              <text x="172" y="54" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, sans-serif">H</text>
+              <text x="158" y="122" fill="#ffffff" font-size="13" font-weight="700" font-family="Inter, sans-serif">H'</text>
+            </svg>`,
+          hd2: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-hd2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-hd2)"/>
+              <polygon points="48,136 110,98 312,98 250,136" fill="rgba(255,255,255,0.14)" stroke="#bfdbfe" stroke-width="1.5"/>
+              <line x1="108" y1="40" x2="242" y2="34" stroke="#ffffff" stroke-width="2.6"/>
+              <line x1="126" y1="62" x2="260" y2="56" stroke="#93c5fd" stroke-width="2.6"/>
+              <line x1="108" y1="40" x2="96" y2="112" stroke="#dbeafe" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="242" y1="34" x2="230" y2="106" stroke="#dbeafe" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="96" y1="112" x2="230" y2="106" stroke="#fde047" stroke-width="2.4"/>
+              <line x1="114" y1="128" x2="248" y2="122" stroke="#fde047" stroke-width="2.4"/>
+            </svg>`,
+          properties: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-prop" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#0284c7"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-prop)"/>
+              <polygon points="50,136 112,98 312,98 250,136" fill="rgba(255,255,255,0.14)" stroke="#bae6fd" stroke-width="1.5"/>
+              <line x1="110" y1="44" x2="254" y2="44" stroke="#ffffff" stroke-width="2.5"/>
+              <circle cx="110" cy="44" r="4.5" fill="#fde047"/>
+              <circle cx="182" cy="44" r="4.5" fill="#fde047"/>
+              <circle cx="254" cy="44" r="4.5" fill="#fde047"/>
+              <line x1="110" y1="44" x2="96" y2="118" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="182" y1="44" x2="168" y2="118" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="254" y1="44" x2="240" y2="118" stroke="#e0f2fe" stroke-width="1.3" stroke-dasharray="4 4"/>
+              <line x1="96" y1="118" x2="240" y2="118" stroke="#5eead4" stroke-width="2.6"/>
+              <circle cx="96" cy="118" r="4.5" fill="#ffffff"/>
+              <circle cx="168" cy="118" r="4.5" fill="#ffffff"/>
+              <circle cx="240" cy="118" r="4.5" fill="#ffffff"/>
+            </svg>`,
+          cube: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-cube" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e40af"/><stop offset="100%" stop-color="#4338ca"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-cube)"/>
+              <rect x="128" y="54" width="70" height="70" fill="rgba(255,255,255,0.14)" stroke="#ffffff" stroke-width="2"/>
+              <polygon points="128,54 162,32 232,32 198,54" fill="rgba(147,197,253,0.28)" stroke="#ffffff" stroke-width="2"/>
+              <polygon points="198,54 232,32 232,102 198,124" fill="rgba(99,102,241,0.35)" stroke="#ffffff" stroke-width="2"/>
+              <line x1="162" y1="32" x2="162" y2="102" stroke="#bfdbfe" stroke-width="1.6" stroke-dasharray="4 4"/>
+              <line x1="128" y1="124" x2="162" y2="102" stroke="#bfdbfe" stroke-width="1.6" stroke-dasharray="4 4"/>
+              <line x1="162" y1="102" x2="232" y2="102" stroke="#bfdbfe" stroke-width="1.6" stroke-dasharray="4 4"/>
+            </svg>`,
+          solid3d: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-sol" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#15803d"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-sol)"/>
+              <polygon points="180,26 112,118 196,132" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2"/>
+              <polygon points="180,26 196,132 254,104" fill="rgba(110,231,183,0.26)" stroke="#ffffff" stroke-width="2"/>
+              <line x1="112" y1="118" x2="254" y2="104" stroke="#a7f3d0" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <circle cx="180" cy="26" r="4" fill="#fde047"/>
+            </svg>`,
+          threeViews: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-3v" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f766e"/><stop offset="100%" stop-color="#0369a1"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-3v)"/>
+              <rect x="64" y="34" width="64" height="44" rx="4" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8"/>
+              <rect x="148" y="34" width="64" height="44" rx="4" fill="rgba(255,255,255,0.18)" stroke="#ffffff" stroke-width="1.8"/>
+              <rect x="64" y="92" width="64" height="42" rx="4" fill="rgba(125,211,252,0.28)" stroke="#bae6fd" stroke-width="1.8"/>
+              <polygon points="246,112 246,66 286,50 308,66 308,112 268,128" fill="rgba(255,255,255,0.2)" stroke="#fde047" stroke-width="2"/>
+              <line x1="246" y1="66" x2="268" y2="82" stroke="#fde047" stroke-width="1.8"/>
+              <line x1="308" y1="66" x2="268" y2="82" stroke="#fde047" stroke-width="1.8"/>
+              <line x1="268" y1="82" x2="268" y2="128" stroke="#fde047" stroke-width="1.8"/>
+            </svg>`,
+          letter3d: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-let" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#c2410c"/><stop offset="100%" stop-color="#ea580c"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-let)"/>
+              <polygon points="132,126 164,38 192,38 224,126 198,126 191,104 165,104 158,126" fill="rgba(255,255,255,0.9)" stroke="#7c2d12" stroke-width="1.5"/>
+              <polygon points="192,38 212,26 244,114 224,126" fill="rgba(253,186,116,0.65)" stroke="#ffffff" stroke-width="1.5"/>
+              <polygon points="164,38 184,26 212,26 192,38" fill="rgba(255,237,213,0.85)" stroke="#ffffff" stroke-width="1.5"/>
+              <polygon points="170,86 186,86 178,60" fill="#ea580c"/>
+            </svg>`,
+          ladder: `
+            <svg class="thumb-art" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="g-lad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#9a3412"/><stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+              </defs>
+              <rect width="360" height="160" fill="url(#g-lad)"/>
+              <polygon points="44,136 112,102 320,102 256,136" fill="rgba(255,255,255,0.16)" stroke="#fde68a" stroke-width="1.5"/>
+              <line x1="126" y1="118" x2="162" y2="30" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="154" y1="118" x2="190" y2="30" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="134" y1="98" x2="162" y2="98" stroke="#fef3c7" stroke-width="2.4"/>
+              <line x1="142" y1="76" x2="170" y2="76" stroke="#fef3c7" stroke-width="2.4"/>
+              <line x1="150" y1="54" x2="178" y2="54" stroke="#fef3c7" stroke-width="2.4"/>
+              <line x1="126" y1="118" x2="238" y2="112" stroke="rgba(15,23,42,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="154" y1="118" x2="266" y2="112" stroke="rgba(15,23,42,0.55)" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="162" y1="30" x2="238" y2="112" stroke="#fde047" stroke-width="1.3" stroke-dasharray="4 4"/>
+            </svg>`
+        };
+        return templates[artType] || templates.overview;
+      }
+
+      /* ----------------------------------------------------------------------
+         3. HÀM TIỆN ÍCH: MÃ HÓA URL, SAO CHÉP CLIPBOARD & TOAST
+         ---------------------------------------------------------------------- */
+      function buildEncodedUrl(fileName) {
+        return encodeURI(BASE_URL + fileName);
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        const toastMsg = document.getElementById("toastMessage");
+        toastMsg.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2400);
+      }
+
+      function copyTextToClipboard(text, successMessage) {
+        try {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.top = "-9999px";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          document.body.removeChild(textarea);
+          if (copied) {
+            showToast(successMessage || "Đã sao chép liên kết!");
+            return;
+          }
+        } catch (err) {
+          // Tiếp tục thử API dự phòng nếu có
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMessage || "Đã sao chép liên kết!"))
+            .catch(() => showToast("Không thể sao chép tự động, vui lòng thử lại."));
+        } else {
+          showToast("Không thể sao chép tự động trên trình duyệt này.");
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. TRẠNG THÁI LỌC, TÌM KIẾM & RENDER LƯỚI THẺ
+         ---------------------------------------------------------------------- */
+      const state = {
+        category: "Tất cả",
+        query: ""
+      };
+
+      const cardsGrid = document.getElementById("cardsGrid");
+      const resultsCount = document.getElementById("resultsCount");
+      const searchInput = document.getElementById("searchInput");
+      const searchClearBtn = document.getElementById("searchClearBtn");
+      const filterButtons = document.querySelectorAll(".filter-btn");
+
+      function normalizeText(str) {
+        return str
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function renderCards() {
+        const q = normalizeText(state.query.trim());
+        const filtered = SIMULATIONS.filter((item) => {
+          const matchCategory = state.category === "Tất cả" || item.category === state.category;
+          const matchQuery = !q ||
+            normalizeText(item.title).includes(q) ||
+            normalizeText(item.code).includes(q) ||
+            normalizeText(item.file).includes(q) ||
+            normalizeText(item.category).includes(q);
+          return matchCategory && matchQuery;
+        });
+
+        resultsCount.innerHTML = `Đang hiển thị <strong>${filtered.length}</strong> / ${SIMULATIONS.length} mô phỏng`;
+
+        if (filtered.length === 0) {
+          cardsGrid.innerHTML = `
+            <div class="empty-state">
+              <h3>Không tìm thấy mô phỏng phù hợp</h3>
+              <p>Hãy thử xóa từ khóa tìm kiếm hoặc chọn nhóm "Tất cả".</p>
+            </div>
+          `;
+          return;
+        }
+
+        cardsGrid.innerHTML = filtered.map((item) => {
+          const encodedUrl = buildEncodedUrl(item.file);
+          const catClass = getCategoryClass(item.category);
+
+          return `
+            <article class="sim-card">
+              <div class="card-thumb">
+                ${createSvgThumbnail(item.artType)}
+                <div class="card-badges">
+                  <span class="code-badge">Mã ${item.code}</span>
+                  <span class="cat-badge ${catClass}">${item.category}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <h2 class="card-title">${item.title}</h2>
+                <div class="card-file" title="${item.file}">${item.file}</div>
+              </div>
+
+              <div class="card-actions">
+                <div class="actions-row">
+                  <a href="${encodedUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Xem mô phỏng
+                  </a>
+                  <button type="button" class="btn btn-secondary js-preview-btn" data-url="${encodedUrl}" data-title="${item.code}. ${item.title}">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                      <line x1="8" y1="21" x2="16" y2="21"></line>
+                      <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    Trình chiếu
+                  </button>
+                </div>
+
+                <button type="button" class="btn btn-outline js-copy-btn" data-url="${encodedUrl}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  Sao chép link
+                </button>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      /* ----------------------------------------------------------------------
+         5. SỰ KIỆN TÌM KIẾM, LỌC NHÓM & SAO CHÉP
+         ---------------------------------------------------------------------- */
+      searchInput.addEventListener("input", (e) => {
+        state.query = e.target.value;
+        searchClearBtn.classList.toggle("visible", state.query.length > 0);
+        renderCards();
+      });
+
+      searchClearBtn.addEventListener("click", () => {
+        state.query = "";
+        searchInput.value = "";
+        searchClearBtn.classList.remove("visible");
+        searchInput.focus();
+        renderCards();
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.category = btn.getAttribute("data-category");
+          renderCards();
+        });
+      });
+
+      // Ủy quyền sự kiện cho nút "Sao chép link" và "Trình chiếu" trên các thẻ
+      cardsGrid.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest(".js-copy-btn");
+        if (copyBtn) {
+          const url = copyBtn.getAttribute("data-url");
+          copyTextToClipboard(url, "Đã sao chép liên kết!");
+          return;
+        }
+
+        const previewBtn = e.target.closest(".js-preview-btn");
+        if (previewBtn) {
+          const url = previewBtn.getAttribute("data-url");
+          const title = previewBtn.getAttribute("data-title");
+          openPreviewModal(url, title);
+        }
+      });
+
+      // Nút sao chép link trang mục lục hiện tại
+      document.getElementById("copyPageLinkBtn").addEventListener("click", () => {
+        const pageUrl = encodeURI(window.location.href);
+        copyTextToClipboard(pageUrl, "Đã sao chép link trang mục lục!");
+      });
+
+      /* ----------------------------------------------------------------------
+         6. MODAL TRÌNH CHIẾU & FULLSCREEN API
+         ---------------------------------------------------------------------- */
+      const previewModal = document.getElementById("previewModal");
+      const modalWindow = document.getElementById("modalWindow");
+      const modalTitleText = document.getElementById("modalTitleText");
+      const modalOpenNewTab = document.getElementById("modalOpenNewTab");
+      const modalIframe = document.getElementById("modalIframe");
+      const modalLoader = document.getElementById("modalLoader");
+      const modalFullscreenBtn = document.getElementById("modalFullscreenBtn");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+
+      function openPreviewModal(url, title) {
+        modalTitleText.textContent = title;
+        modalOpenNewTab.href = url;
+        modalLoader.style.display = "flex";
+        modalIframe.src = url;
+        previewModal.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closePreviewModal() {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        previewModal.classList.remove("open");
+        modalIframe.src = "about:blank";
+        document.body.style.overflow = "";
+      }
+
+      modalIframe.addEventListener("load", () => {
+        if (previewModal.classList.contains("open")) {
+          modalLoader.style.display = "none";
+        }
+      });
+
+      modalCloseBtn.addEventListener("click", closePreviewModal);
+
+      previewModal.addEventListener("click", (e) => {
+        if (e.target === previewModal) {
+          closePreviewModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && previewModal.classList.contains("open")) {
+          closePreviewModal();
+        }
+      });
+
+      modalFullscreenBtn.addEventListener("click", () => {
+        try {
+          if (!document.fullscreenElement) {
+            if (modalWindow.requestFullscreen) {
+              modalWindow.requestFullscreen();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              document.exitFullscreen();
+            }
+          }
+        } catch (err) {
+          showToast("Trình duyệt không hỗ trợ chế độ toàn màn hình ở khung này.");
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         7. CHUYỂN ĐỔI CHẾ ĐỘ SÁNG / TỐI (LƯU TRONG LOCALSTORAGE)
+         ---------------------------------------------------------------------- */
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIconSun = document.getElementById("themeIconSun");
+      const themeIconMoon = document.getElementById("themeIconMoon");
+      const themeLabel = document.getElementById("themeLabel");
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        const isDark = theme === "dark";
+        themeIconSun.style.display = isDark ? "block" : "none";
+        themeIconMoon.style.display = isDark ? "none" : "block";
+        themeLabel.textContent = isDark ? "Chế độ Sáng" : "Chế độ Tối";
+        try {
+          localStorage.setItem("toan11_theme", theme);
+        } catch (e) {}
+      }
+
+      function initTheme() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("toan11_theme");
+        } catch (e) {}
+        if (saved === "dark" || saved === "light") {
+          applyTheme(saved);
+        } else {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          applyTheme(prefersDark ? "dark" : "light");
+        }
+      }
+
+      themeToggleBtn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+
+      // Khởi tạo giao diện
+      initTheme();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
